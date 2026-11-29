@@ -12,8 +12,7 @@ const Header = () => {
           {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex-shrink-0 flex items-center">
-              <Search className="h-8 w-8 text-blue-600 mr-2" />
-              <span className="text-2xl font-bold text-gray-900">JobHub</span>
+              <img src="/jobhub-logo.png" alt="JobHub Logo" className="h-8 w-auto object-contain" />
             </Link>
           </div>
 

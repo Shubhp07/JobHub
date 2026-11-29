@@ -2,41 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Material Symbols support */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
 
-
-/* Premium dark theme form controls for Spence theme */
-input[type="text"], 
-input[type="number"], 
-input[type="url"], 
-input[type="date"],
-input[type="email"],
-input[type="password"],
-select, 
-textarea {
+/* Premium dark theme form controls for Spence dashboard */
+.dashboard-theme input[type="text"], 
+.dashboard-theme input[type="number"], 
+.dashboard-theme input[type="url"], 
+.dashboard-theme input[type="date"],
+.dashboard-theme input[type="email"],
+.dashboard-theme input[type="password"],
+.dashboard-theme select, 
+.dashboard-theme textarea {
   background-color: #0a1a21 !important;
   border-color: #1e3d4c !important;
   color: #e2e8f0 !important;
 }
 
-input[type="text"]::placeholder, 
-input[type="number"]::placeholder, 
-input[type="url"]::placeholder, 
-input[type="email"]::placeholder,
-textarea::placeholder {
+.dashboard-theme input[type="text"]::placeholder, 
+.dashboard-theme input[type="number"]::placeholder, 
+.dashboard-theme input[type="url"]::placeholder, 
+.dashboard-theme input[type="email"]::placeholder,
+.dashboard-theme textarea::placeholder {
   color: #475569 !important;
 }
 
-input:focus, select:focus, textarea:focus {
+.dashboard-theme input:focus, .dashboard-theme select:focus, .dashboard-theme textarea:focus {
   border-color: #FE5532 !important;
   --tw-ring-color: rgba(254, 85, 50, 0.25) !important;
 }
 
-label {
+.dashboard-theme label {
   color: #94a3b8 !important;
 }
 
-option {
+.dashboard-theme option {
   background-color: #0a1a21 !important;
   color: #e2e8f0 !important;
 }
+
 

@@ -54,10 +54,9 @@ const ForgotPassword = () => {
             Back to Login
           </Link>
           <div className="flex justify-center mb-6">
-            <div className="flex items-center">
-              <Search className="h-10 w-10 text-blue-600 mr-3" />
-              <span className="text-3xl font-bold text-gray-900">JobHub</span>
-            </div>
+            <Link to="/" className="inline-block">
+              <img src="/jobhub-logo.png" alt="JobHub Logo" className="h-10 w-auto object-contain" />
+            </Link>
           </div>
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Forgot Password</h2>
           <p className="text-gray-600">Enter your email and we'll send you a reset link</p>

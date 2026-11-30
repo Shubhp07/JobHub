@@ -85,21 +85,30 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
   };
 
   return (
-    <aside className={`bg-spenceDarker border-r border-[#183947] h-screen sticky top-0 flex flex-col pt-4 transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'}`}>
+    <aside className={`bg-white border-r border-stone-200/80 h-screen sticky top-0 flex flex-col pt-5 transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'}`}>
       {/* Logo as Toggle */}
-      <div className={`hidden lg:flex items-center ${sidebarOpen ? 'px-4' : 'justify-center'} mb-6`}>
+      <div className={`hidden lg:flex items-center ${sidebarOpen ? 'px-6' : 'justify-center'} mb-8`}>
         <button 
           onClick={() => setSidebarOpen && setSidebarOpen(!sidebarOpen)}
-          className="flex items-center focus:outline-none hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2.5 focus:outline-none group text-left"
           title="Toggle Sidebar"
         >
-          <Search className="h-8 w-8 text-spenceSecondary shrink-0" />
-          {sidebarOpen && <span className="text-2xl font-bold font-serif text-white ml-2">JobHub<span className="text-spenceSecondary">.</span></span>}
+          <div className="w-8 h-8 rounded-xl bg-stone-100 flex items-center justify-center shrink-0 border border-stone-200/60 group-hover:border-stone-300 transition-all">
+            <svg className="w-5 h-5 text-stone-900" viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 13l7-7 7 7" stroke="currentColor" />
+              <path d="M5 19.5l7-7 7 7" className="stroke-indigo-600" />
+            </svg>
+          </div>
+          {sidebarOpen && (
+            <span className="text-xl font-medium tracking-tight leading-none text-stone-900 font-sans">
+              JobHub
+            </span>
+          )}
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -108,18 +117,20 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all text-sm font-medium ${
                 isActive
-                  ? 'bg-spenceCard text-white border-l-2 border-spenceSecondary'
-                  : 'text-slate-400 hover:bg-spenceCard/40 hover:text-white'
+                  ? 'bg-stone-900 text-white shadow-sm'
+                  : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
               }`}
             >
-              <Icon className={`w-5 h-5 ${isActive ? 'text-spenceSecondary' : 'text-slate-400'} ${!sidebarOpen && "mx-auto"}`} />
+              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-stone-400'} ${!sidebarOpen && "mx-auto"}`} />
               {sidebarOpen && (
                 <>
-                  <span className="font-medium">{item.label}</span>
+                  <span className="flex-1 truncate">{item.label}</span>
                   {item.badge && (
-                    <span className={`ml-auto text-white text-xs px-2 py-1 rounded-full ${item.badgeColor || 'bg-spenceSecondary'}`}>
+                    <span className={`ml-auto text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full ${
+                      isActive ? 'bg-stone-800 text-stone-300' : (item.badgeColor || 'bg-emerald-50 text-emerald-700 border border-emerald-200')
+                    }`}>
                       {item.badge}
                     </span>
                   )}
@@ -131,38 +142,43 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
       </nav>
 
       {/* Logout Button */}
-      <div className="p-4 border-t border-[#183947]">
+      <div className="p-3 border-t border-stone-200/80 bg-white">
         
         {/* User Profile toggle */}
-        <div className="relative mb-2">
+        <div className="relative mb-1">
           {showUserDetails && sidebarOpen && (
-            <div className="absolute bottom-full left-0 mb-2 w-full bg-spenceCard border border-[#1e3d4c] rounded-lg shadow-lg p-3 z-50">
+            <div className="absolute bottom-full left-0 mb-2 w-full bg-white border border-stone-200 rounded-2xl shadow-xl p-3.5 z-50">
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-bold text-white truncate">{user.name}</p>
-                <p className="text-xs text-slate-400 truncate">{user.email}</p>
-                <p className="text-xs font-semibold text-spenceSecondary mt-1">{user.userType}</p>
+                <p className="text-sm font-semibold text-stone-900 truncate">{user.name}</p>
+                <p className="text-xs text-stone-500 truncate">{user.email}</p>
+                <span className="inline-block self-start font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200 mt-1">
+                  {user.userType}
+                </span>
               </div>
             </div>
           )}
           <button 
             onClick={() => setShowUserDetails(!showUserDetails)}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-slate-300 hover:bg-spenceCard/40 hover:text-white transition-colors"
+            className="w-full flex items-center gap-3 p-2 rounded-xl text-left text-stone-700 hover:bg-stone-100/80 transition-colors"
           >
             <div className="relative shrink-0">
               <img
                 src={getProfilePictureUrl()}
                 alt={`${user.name}'s profile`}
-                className="h-8 w-8 rounded-full object-cover border border-[#1e3d4c]"
+                className="h-8 w-8 rounded-full object-cover border border-stone-200"
                 onError={(e) => {
-                  e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.name) + "&background=ef4444&color=fff&size=100";
+                  e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.name) + "&background=3b82f6&color=fff&size=100";
                 }}
               />
-              <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-spenceDarker"></div>
+              <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></div>
             </div>
             {sidebarOpen && (
               <>
-                <span className="font-medium truncate flex-1 text-sm">{user.name}</span>
-                {showUserDetails ? <ChevronDown className="w-4 h-4 shrink-0 text-slate-400" /> : <ChevronUp className="w-4 h-4 shrink-0 text-slate-400" />}
+                <div className="flex-1 min-w-0">
+                  <span className="font-medium truncate block text-sm text-stone-900">{user.name}</span>
+                  <span className="text-[11px] text-stone-400 block truncate">{user.userType}</span>
+                </div>
+                {showUserDetails ? <ChevronDown className="w-4 h-4 shrink-0 text-stone-400" /> : <ChevronUp className="w-4 h-4 shrink-0 text-stone-400" />}
               </>
             )}
           </button>
@@ -170,10 +186,10 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
 
         <button 
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-slate-400 hover:bg-rose-950/20 hover:text-rose-500 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left text-xs font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
         >
-          <LogOut className={`w-5 h-5 text-slate-500 hover:text-rose-500 transition-colors ${!sidebarOpen && "mx-auto"}`} />
-          {sidebarOpen && <span className="font-medium">Logout</span>}
+          <LogOut className={`w-4 h-4 text-stone-400 hover:text-rose-600 transition-colors ${!sidebarOpen && "mx-auto"}`} />
+          {sidebarOpen && <span>Log out</span>}
         </button>
       </div>
     </aside>

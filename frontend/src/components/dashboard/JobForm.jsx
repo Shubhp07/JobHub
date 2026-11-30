@@ -136,26 +136,30 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-[9999] p-4">
-      <div className="bg-spenceCard border border-[#1e3d4c] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden text-slate-300">
-        <div className="flex items-center justify-between p-6 border-b border-[#183947] bg-spenceDarker">
+    <div className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+      <div className="bg-white border border-stone-200/80 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden text-stone-900">
+        <div className="flex items-center justify-between px-8 py-6 border-b border-stone-100 bg-[#FAF8F5]">
           <div>
-            <h2 className="text-2xl font-bold font-serif text-white">Post New Job</h2>
-            <p className="text-sm text-slate-400 mt-1">
-              Fill in the details to create a new job posting
+            <h2 className="text-2xl sm:text-3xl font-serif font-normal text-stone-900 tracking-tight">Post New Job</h2>
+            <p className="text-xs text-stone-500 font-sans mt-0.5">
+              Fill in the details to create a new verified job listing
             </p>
           </div>
           <button
             onClick={handleClose}
-            className="p-2 hover:bg-spencePrimary/55 rounded-lg transition-colors"
+            className="p-2 hover:bg-stone-200/60 rounded-full transition-colors text-stone-400 hover:text-stone-700"
           >
-            <X className="w-6 h-6 text-slate-400" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto max-h-[calc(90vh-120px)]">
-          <div className="p-6 space-y-6">
-            {submissionError && <p className="text-red-600 text-sm">{submissionError}</p>}
+        <form onSubmit={handleSubmit} className="overflow-y-auto max-h-[calc(90vh-140px)] bg-white">
+          <div className="p-8 space-y-6">
+            {submissionError && (
+              <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                {submissionError}
+              </div>
+            )}
 
             {/* Basic Information */}
             <BasicInfoFields
@@ -176,8 +180,8 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
             <SkillsField formData={formData} setFormData={setFormData} />
 
             {/* Options */}
-            <div className="flex gap-6 mt-4">
-              <label className="flex items-center gap-2 cursor-pointer">
+            <div className="flex gap-6 pt-2">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-stone-700">
                 <input
                   type="checkbox"
                   checked={formData.remote}
@@ -187,11 +191,11 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
                       remote: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-spenceSecondary border-[#1e3d4c] rounded focus:ring-spenceSecondary bg-[#0a1a21]"
+                  className="w-4 h-4 text-stone-900 border-stone-300 rounded focus:ring-indigo-500"
                 />
-                <span className="text-sm text-slate-300">Remote work available</span>
+                <span>Remote work available</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-stone-700">
                 <input
                   type="checkbox"
                   checked={formData.urgent}
@@ -201,30 +205,30 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
                       urgent: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-spenceSecondary border-[#1e3d4c] rounded focus:ring-spenceSecondary bg-[#0a1a21]"
+                  className="w-4 h-4 text-stone-900 border-stone-300 rounded focus:ring-indigo-500"
                 />
-                <span className="text-sm text-slate-300">Urgent hiring</span>
+                <span>Urgent hiring</span>
               </label>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 p-6 border-t border-[#183947] bg-spenceDarker">
+          <div className="flex items-center justify-end gap-3 px-8 py-5 border-t border-stone-100 bg-[#FAF8F5]">
             <button
               type="button"
               onClick={handleClose}
-              className="px-6 py-2 text-slate-300 bg-spenceCard border border-[#1e3d4c] rounded-full hover:bg-spencePrimary/50 transition-colors"
+              className="px-5 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors shadow-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`px-6 py-2 bg-spenceSecondary text-white rounded-full hover:bg-[#e04523] shadow-sm hover:shadow-spenceSecondary/25 transition-colors font-medium ${
+              className={`px-6 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full shadow-sm hover:shadow-md transition-all active:scale-[0.98] ${
                 isSubmitting ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
-              {isSubmitting ? "Posting..." : "Post Job"}
+              {isSubmitting ? "Posting..." : "Post Job Listing"}
             </button>
           </div>
         </form>

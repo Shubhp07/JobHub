@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, User, Briefcase, MessageCircle, Eye } from 'lucide-react';
 
-const RecentActivity = ({ activities }) => {
+const RecentActivity = ({ activities = [] }) => {
   const getActivityIcon = (type) => {
     switch (type) {
       case 'application': return <User className="w-4 h-4" />;
@@ -14,36 +14,47 @@ const RecentActivity = ({ activities }) => {
 
   const getActivityColor = (type) => {
     switch (type) {
-      case 'application': return 'bg-spencePrimary/50 text-cyan-400 border border-cyan-500/20';
-      case 'message': return 'bg-spencePrimary/50 text-emerald-400 border border-emerald-500/20';
-      case 'view': return 'bg-spencePrimary/50 text-violet-400 border border-violet-500/20';
-      case 'interview': return 'bg-spencePrimary/50 text-spenceSecondary border border-spenceSecondary/20';
-      default: return 'bg-spencePrimary/50 text-slate-400 border border-slate-700/20';
+      case 'application': return 'bg-indigo-50 text-indigo-600 border border-indigo-100';
+      case 'message': return 'bg-emerald-50 text-emerald-600 border border-emerald-100';
+      case 'view': return 'bg-purple-50 text-purple-600 border border-purple-100';
+      case 'interview': return 'bg-amber-50 text-amber-600 border border-amber-100';
+      default: return 'bg-stone-100 text-stone-600 border border-stone-200';
     }
   };
 
   return (
-    <div className="bg-spenceCard rounded-2xl border border-[#1e3d4c] p-6 shadow-sm">
-      <h3 className="text-lg font-bold font-serif text-white mb-4">Recent Activity</h3>
+    <div className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-xl font-serif font-normal text-stone-900">Recent Activity</h3>
+        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live updates" />
+      </div>
+
       <div className="space-y-4">
-        {activities.map((activity) => (
-          <div key={activity.id} className="flex items-start gap-3">
-            <div className={`p-2 rounded-lg flex-shrink-0 flex items-center justify-center ${getActivityColor(activity.type)}`}>
-              {getActivityIcon(activity.type)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white">{activity.title}</p>
-              <p className="text-sm text-slate-400 mb-1">{activity.description}</p>
-              <div className="flex items-center gap-1 text-xs text-slate-500">
-                <Clock className="w-3 h-3" />
-                {activity.time}
+        {activities.length > 0 ? (
+          activities.map((activity) => (
+            <div key={activity.id} className="flex items-start gap-3 pb-3 border-b border-stone-100 last:border-0 last:pb-0">
+              <div className={`p-2 rounded-xl shrink-0 flex items-center justify-center ${getActivityColor(activity.type)}`}>
+                {getActivityIcon(activity.type)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-stone-900">{activity.title}</p>
+                <p className="text-xs text-stone-500 mb-1 truncate">{activity.description}</p>
+                <div className="flex items-center gap-1 text-[11px] font-mono text-stone-400">
+                  <Clock className="w-3 h-3" />
+                  {activity.time}
+                </div>
               </div>
             </div>
+          ))
+        ) : (
+          <div className="text-center py-6 text-stone-400 text-xs font-sans">
+            No recent activity recorded yet.
           </div>
-        ))}
+        )}
       </div>
-      <button className="w-full mt-4 text-sm text-spenceSecondary hover:text-[#e04523] font-medium transition-colors">
-        View all activity
+
+      <button className="w-full mt-4 pt-3 border-t border-stone-100 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+        View all activity →
       </button>
     </div>
   );

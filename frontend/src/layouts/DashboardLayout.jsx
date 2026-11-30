@@ -54,7 +54,7 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="dashboard-theme flex h-screen bg-spencePrimary overflow-hidden text-slate-300">
+    <div className="flex h-screen bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-indigo-100 overflow-hidden">
       <Sidebar
         isEmployer={isEmployer}
         activeTab={activeTab}
@@ -64,7 +64,7 @@ const DashboardLayout = () => {
         setSidebarOpen={setSidebarOpen}
       />
       <div className="flex flex-col flex-1 overflow-hidden relative">
-        <main className="flex-1 overflow-y-auto p-4 pt-4">
+        <main className="flex-1 overflow-y-auto">
           {renderDashboard()}
         </main>
       </div>

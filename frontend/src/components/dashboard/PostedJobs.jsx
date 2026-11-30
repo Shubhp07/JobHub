@@ -76,15 +76,15 @@ const PostedJobs = () => {
   const getStatusChipClass = (status) => {
     switch ((status || "").toUpperCase()) {
       case "ACTIVE":
-        return "bg-green-100 text-green-800 ring-green-600/20";
+        return "bg-emerald-50 text-emerald-700 border border-emerald-200";
       case "INACTIVE":
-        return "bg-gray-100 text-gray-800 ring-gray-600/20";
+        return "bg-stone-100 text-stone-600 border border-stone-200";
       case "PAUSED":
-        return "bg-yellow-100 text-yellow-800 ring-yellow-600/20";
+        return "bg-amber-50 text-amber-700 border border-amber-200";
       case "CLOSED":
-        return "bg-red-100 text-red-800 ring-red-600/20";
+        return "bg-rose-50 text-rose-700 border border-rose-200";
       default:
-        return "bg-gray-100 text-gray-800 ring-gray-600/20";
+        return "bg-stone-100 text-stone-600 border border-stone-200";
     }
   };
 
@@ -139,13 +139,13 @@ const PostedJobs = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50/50 flex-1">
+      <div className="min-h-full bg-[#FAF8F5] flex-1">
         {/* Header Section */}
         <PageHeader 
           title="My Job Postings"
-          subtitle="Manage, edit, and view applicants for your jobs."
+          subtitle="Manage, edit, and view applicants for your active listings."
           buttonText="Post New Job"
-          onButtonClick={() => { /* Handle post new job navigation */ }}
+          onButtonClick={() => { /* Handled by layout or parent */ }}
           showSearch={true}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
@@ -156,7 +156,7 @@ const PostedJobs = () => {
         />
 
         {/* Job List */}
-        <div className="px-6 py-8">
+        <div className="p-8 max-w-7xl mx-auto">
           {filteredJobs.length > 0 ? (
             <HoverEffect items={filteredJobs} className="grid-cols-1 md:grid-cols-1 lg:grid-cols-1">
               {(job) => {
@@ -165,18 +165,18 @@ const PostedJobs = () => {
 
                 return (
                   <div
-                    className={`bg-white rounded-2xl border border-gray-200 p-6 h-full ${
+                    className={`bg-white rounded-2xl border border-stone-200/80 p-6 h-full shadow-sm hover:shadow-md transition-all ${
                       isInactive ? "opacity-75" : ""
                     }`}
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <h2 className="text-xl font-bold text-gray-900 mb-2">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0 pr-4">
+                        <h2 className="text-xl font-serif font-normal text-stone-900 mb-2 truncate">
                           {job.title}
                         </h2>
                         <div className="mb-2">
                           <span
-                            className={`inline-block px-3 py-1 rounded-full text-xs font-medium ring-1 ${getStatusChipClass(
+                            className={`inline-block px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold ${getStatusChipClass(
                               job.status,
                             )}`}
                           >
@@ -185,71 +185,78 @@ const PostedJobs = () => {
                         </div>
                       </div>
                       {isInactive && (
-                        <div className="px-3 py-1 bg-yellow-50 border border-yellow-200 rounded-lg">
-                          <span className="text-sm text-yellow-700 font-medium">
-                            Not visible to job seekers
+                        <div className="px-3 py-1 bg-stone-100 border border-stone-200 rounded-full shrink-0">
+                          <span className="text-xs text-stone-500 font-sans">
+                            Hidden from candidates
                           </span>
                         </div>
                       )}
                     </div>
 
-                    <div className="mb-3 text-gray-700">
-                      {job.company || ""}
-                    </div>
-                    <div className="mb-1 text-gray-600">
-                      <MapPin className="inline w-4 h-4 mr-1" />
-                      {job.location || ""}
-                    </div>
-                    <div className="mb-2 text-gray-600">
-                      <DollarSign className="inline w-4 h-4 mr-1" />
-                      {job.salaryMin} – {job.salaryMax}
+                    {job.company && (
+                      <div className="mb-2 text-xs font-semibold text-indigo-600">
+                        {job.company}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-4 text-xs text-stone-500 font-sans mb-3 flex-wrap">
+                      {job.location && (
+                        <div className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                          <span>{job.location}</span>
+                        </div>
+                      )}
+                      {(job.salaryMin || job.salaryMax) && (
+                        <div className="flex items-center gap-1 font-serif text-stone-800 text-sm">
+                          <span>${job.salaryMin?.toLocaleString()} – ${job.salaryMax?.toLocaleString()}</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-4 mt-4 border-t border-gray-100">
-                      <div className="flex items-center gap-2 text-sm text-blue-600">
-                        <Users className="w-5 h-5" />
-                        <span className="font-medium text-gray-700">
+                    <div className="flex items-center justify-between pt-4 mt-2 border-t border-stone-100 flex-wrap gap-3">
+                      <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-stone-500 bg-stone-50 px-2.5 py-1 rounded-full border border-stone-200/60">
+                        <Users className="w-3.5 h-3.5 text-stone-400" />
+                        <span>
                           {job.applicationCount != null
                             ? job.applicationCount
                             : 0}{" "}
                           Applicants
                         </span>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleViewApplicants(job)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors z-30 relative"
+                          className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full transition-colors shadow-sm z-30 relative"
                         >
-                          <Eye className="w-4 h-4" /> View Applicants
+                          <Eye className="w-3.5 h-3.5" /> View Applicants
                         </button>
                         <button
                           onClick={() => handleEditJob(job.id)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 transition-colors z-30 relative"
+                          className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors z-30 relative"
                         >
-                          <Edit className="w-4 h-4" /> Edit
+                          <Edit className="w-3.5 h-3.5" /> Edit
                         </button>
                         <button
                           onClick={() => handleToggleJobStatus(job)}
                           disabled={updatingStatus === job.id}
-                          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors z-30 relative ${
+                          className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors z-30 relative ${
                             (job.status || "ACTIVE").toUpperCase() === "ACTIVE"
-                              ? "text-orange-600 bg-orange-50 hover:bg-orange-100"
-                              : "text-green-600 bg-green-50 hover:bg-green-100"
+                              ? "text-stone-600 bg-stone-100 hover:bg-stone-200 border border-stone-200"
+                              : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"
                           } ${updatingStatus === job.id ? "opacity-50 cursor-not-allowed" : ""}`}
                         >
                           {updatingStatus === job.id ? (
                             <>
-                              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                              <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
                               Updating...
                             </>
                           ) : (job.status || "ACTIVE").toUpperCase() ===
                             "ACTIVE" ? (
                             <>
-                              <PowerOff className="w-4 h-4" /> Set Inactive
+                              <PowerOff className="w-3.5 h-3.5" /> Deactivate
                             </>
                           ) : (
                             <>
-                              <Power className="w-4 h-4" /> Set Active
+                              <Power className="w-3.5 h-3.5" /> Activate
                             </>
                           )}
                         </button>
@@ -260,12 +267,12 @@ const PostedJobs = () => {
               }}
             </HoverEffect>
           ) : (
-            <div className="text-center py-12">
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            <div className="text-center py-16 bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm">
+              <h3 className="text-xl font-serif font-normal text-stone-900 mb-2">
                 No jobs posted yet
               </h3>
-              <p className="text-gray-600">
-                Click "Post New Job" to get started.
+              <p className="text-xs text-stone-500 font-sans">
+                Post your first listing to start managing applicants.
               </p>
             </div>
           )}

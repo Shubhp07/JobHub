@@ -41,7 +41,7 @@ const OAuthSuccess = () => {
 
         const userRole = (user.userType || '').trim().toUpperCase();
 
-        if (userRole === 'EMPLOYER') {
+        if (userRole === 'EMPLOYER' || userRole === 'ADMIN') {
           navigate('/dashboard/employer', { replace: true });
         } else if (userRole === 'JOBSEEKER') {
           navigate('/dashboard/jobseeker', { replace: true });

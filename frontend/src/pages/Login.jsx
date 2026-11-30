@@ -62,12 +62,14 @@ const Login = () => {
         localStorage.setItem("refreshToken", refreshToken);
         localStorage.setItem("user", JSON.stringify(userData));
 
-        // ✅ FIX #1: Update AuthContext so isAuthenticated becomes true immediately
+        // ✅ Update AuthContext so isAuthenticated becomes true immediately
         login(userData);
 
-        if (userType.toLowerCase() === "jobseeker") {
+        const role = (userType || "").trim().toUpperCase();
+
+        if (role === "JOBSEEKER") {
           navigate("/dashboard/jobseeker");
-        } else if (userType.toLowerCase() === "employer") {
+        } else if (role === "EMPLOYER" || role === "ADMIN") {
           navigate("/dashboard/employer");
         } else {
           navigate("/");

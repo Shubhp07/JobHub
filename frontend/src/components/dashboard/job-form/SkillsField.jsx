@@ -45,7 +45,7 @@ const SkillsField = ({ formData, setFormData }) => {
         <button
           type="button"
           onClick={addSkill}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-4 py-2 bg-stone-900 text-white rounded-xl hover:bg-indigo-700 transition-colors text-xs font-semibold"
         >
           Add
         </button>
@@ -54,15 +54,15 @@ const SkillsField = ({ formData, setFormData }) => {
         {(formData.skills || []).map((skill, index) => (
           <span
             key={index}
-            className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100 text-stone-700 rounded-full font-mono text-xs border border-stone-200"
           >
             {skill}
             <button
               type="button"
               onClick={() => removeSkill(skill)}
-              className="hover:bg-blue-200 rounded-full p-0.5 transition-colors"
+              className="hover:bg-stone-200 rounded-full p-0.5 transition-colors"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3 h-3 text-stone-500" />
             </button>
           </span>
         ))}

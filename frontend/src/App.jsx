@@ -43,7 +43,7 @@ const App = () => {
             <Route
               path="/dashboard/employer/*"
               element={
-                <RequireRole allowedRoles={['EMPLOYER']}>
+                <RequireRole allowedRoles={['EMPLOYER', 'ADMIN']}>
                   <DashboardLayout />
                 </RequireRole>
               }

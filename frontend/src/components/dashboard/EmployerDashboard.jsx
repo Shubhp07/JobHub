@@ -187,75 +187,107 @@ const Dashboard = ({ activeTab }) => {
   if (activeTab === "dashboard") {
     return (
       <>
-        <div className="p-6 space-y-6">
+        <div className="min-h-full">
           {/* Header with Post Job Button */}
-          <div className="-mx-6 -mt-6 mb-6">
-            <PageHeader 
-              title="Dashboard Overview"
-              subtitle="Manage your job postings and track applications"
-              buttonText="Post New Job"
-              onButtonClick={() => setIsJobFormOpen(true)}
-              showSearch={false}
-              showViewToggle={false}
-            />
-          </div>
+          <PageHeader 
+            title="Dashboard Overview"
+            subtitle="Manage your job postings and track candidate applications"
+            buttonText="Post New Job"
+            onButtonClick={() => setIsJobFormOpen(true)}
+            showSearch={false}
+            showViewToggle={false}
+          />
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {stats.map((stat, index) => (
-              <StatsCard key={index} {...stat} />
-            ))}
-          </div>
+          <div className="p-8 space-y-8 max-w-7xl mx-auto">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+              {stats.map((stat, index) => (
+                <StatsCard key={index} {...stat} />
+              ))}
+            </div>
 
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            {/* Jobs Column */}
-            <div className="xl:col-span-2 space-y-6">
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+              {/* Jobs Column */}
+              <div className="xl:col-span-2 space-y-5">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <h2 className="text-xl sm:text-2xl font-serif font-normal text-stone-900 tracking-tight">
+                      Recent Jobs
+                    </h2>
+                    <p className="text-xs text-stone-500 font-sans">
+                      Your latest active and posted listings
+                    </p>
+                  </div>
+                  <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                    View all jobs →
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {jobs.length > 0 ? (
+                    jobs.map((job) => (
+                      <JobCard
+                        key={job.id}
+                        job={job}
+                        onEdit={handleJobEdit}
+                        onDelete={handleJobDelete}
+                        onView={handleJobView}
+                      />
+                    ))
+                  ) : (
+                    <div className="bg-white rounded-2xl border border-stone-200/80 p-8 text-center text-stone-500 shadow-sm">
+                      <p className="font-serif text-lg text-stone-800 mb-1">No jobs posted yet</p>
+                      <p className="text-xs text-stone-500 mb-4">Post your first role to start receiving qualified candidates.</p>
+                      <button
+                        onClick={() => setIsJobFormOpen(true)}
+                        className="px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors shadow-sm"
+                      >
+                        + Post a role
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Activity Column */}
+              <div>
+                <RecentActivity activities={activities} />
+              </div>
+            </div>
+
+            {/* Recent Applications */}
+            <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold font-serif text-white">
-                  Recent Jobs
-                </h2>
-                <button className="text-spenceSecondary hover:text-[#e04523] text-sm font-medium">
-                  View all jobs
+                <div className="space-y-0.5">
+                  <h2 className="text-xl sm:text-2xl font-serif font-normal text-stone-900 tracking-tight">
+                    Recent Applications
+                  </h2>
+                  <p className="text-xs text-stone-500 font-sans">
+                    Review and update applicant interview stages
+                  </p>
+                </div>
+                <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                  View all applications →
                 </button>
               </div>
+
               <div className="space-y-4">
-                {jobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    onEdit={handleJobEdit}
-                    onDelete={handleJobDelete}
-                    onView={handleJobView}
-                  />
-                ))}
+                {applications.length > 0 ? (
+                  applications.map((application) => (
+                    <ApplicationCard
+                      key={application.id}
+                      application={application}
+                      onStatusChange={handleApplicationStatusChange}
+                    />
+                  ))
+                ) : (
+                  <div className="bg-white rounded-2xl border border-stone-200/80 p-8 text-center text-stone-500 shadow-sm">
+                    <p className="font-serif text-lg text-stone-800 mb-1">No applications yet</p>
+                    <p className="text-xs text-stone-500">Applications from candidates will appear here as they apply.</p>
+                  </div>
+                )}
               </div>
-            </div>
-
-            {/* Activity Column */}
-            <div>
-              <RecentActivity activities={activities} />
-            </div>
-          </div>
-
-          {/* Recent Applications */}
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold font-serif text-white">
-                Recent Applications
-              </h2>
-              <button className="text-spenceSecondary hover:text-[#e04523] text-sm font-medium">
-                View all applications
-              </button>
-            </div>
-            <div className="space-y-4">
-              {applications.map((application) => (
-                <ApplicationCard
-                  key={application.id}
-                  application={application}
-                  onStatusChange={handleApplicationStatusChange}
-                />
-              ))}
             </div>
           </div>
         </div>
@@ -276,14 +308,14 @@ const Dashboard = ({ activeTab }) => {
 
   // Placeholder for other tabs
   return (
-    <div className="p-6">
-      <div className="bg-spenceCard rounded-2xl border border-[#1e3d4c] p-8 text-center shadow-sm">
-        <h2 className="text-2xl font-bold font-serif text-white mb-2">
+    <div className="p-8 max-w-4xl mx-auto">
+      <div className="bg-white rounded-2xl border border-stone-200/80 p-12 text-center shadow-sm">
+        <h2 className="text-2xl font-serif font-normal text-stone-900 mb-2">
           {activeTab
             ? activeTab.charAt(0).toUpperCase() + activeTab.slice(1)
             : "Dashboard"}
         </h2>
-        <p className="text-slate-400">This section is coming soon!</p>
+        <p className="text-sm text-stone-500 font-sans">This section is currently under development.</p>
       </div>
     </div>
   );

@@ -16,17 +16,16 @@ const PageHeader = ({
   searchPlaceholder = "Search...",
 }) => {
   return (
-    <div className="bg-transparent pt-8 pb-6 px-6 border-b border-[#183947]">
+    <div className="bg-transparent pt-6 pb-6 px-8 border-b border-stone-200/80">
       <div className="w-full">
         {/* Top Row: Title and Button */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
-            <TextGenerateEffect 
-              words={title} 
-              className="text-[28px] font-bold font-serif text-white leading-tight m-0" 
-            />
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-stone-900 leading-tight m-0">
+              {title}
+            </h1>
             {subtitle && (
-              <p className="text-[15px] text-slate-400 mt-1">
+              <p className="font-sans text-sm text-stone-500 mt-1">
                 {subtitle}
               </p>
             )}
@@ -35,9 +34,9 @@ const PageHeader = ({
             <div className="mt-4 sm:mt-0">
               <button 
                 onClick={onButtonClick}
-                className="flex items-center gap-2 bg-spenceSecondary hover:bg-[#e04523] text-white px-6 py-2.5 rounded-full font-medium shadow-sm hover:shadow-md hover:shadow-spenceSecondary/25 transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-spenceSecondary focus:ring-offset-2"
+                className="flex items-center gap-2 bg-stone-900 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
               >
-                <span className="text-lg leading-none font-light">+</span>
+                <span className="text-base leading-none font-normal">+</span>
                 {buttonText}
               </button>
             </div>
@@ -46,39 +45,41 @@ const PageHeader = ({
 
         {/* Bottom Row: Search and View Toggle */}
         {(showSearch || showViewToggle) && (
-          <div className="flex justify-end items-center gap-3">
+          <div className="flex justify-end items-center gap-3 mt-4">
             {showSearch && (
               <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-stone-400" />
                 <input
                   type="text"
                   placeholder={searchPlaceholder}
                   value={searchTerm}
                   onChange={(e) => onSearchChange?.(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-[#1e3d4c] rounded-lg focus:outline-none focus:ring-2 focus:ring-spenceSecondary/20 focus:border-spenceSecondary bg-spenceCard text-white placeholder-slate-500"
+                  className="w-full pl-9 pr-4 py-2 text-xs border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-900 placeholder-stone-400 shadow-sm transition-all"
                 />
               </div>
             )}
             
             {showViewToggle && (
-              <div className="flex items-center border border-[#1e3d4c] rounded-lg bg-spenceCard p-0.5">
+              <div className="flex items-center border border-stone-200 rounded-full bg-stone-100 p-0.5">
                 <button
                   onClick={() => onViewModeChange?.("grid")}
-                  className={`p-1.5 rounded-md transition-colors ${
+                  className={`p-1.5 rounded-full transition-all ${
                     viewMode === "grid" 
-                      ? "bg-spenceSecondary text-white" 
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-white text-stone-900 shadow-sm" 
+                      : "text-stone-400 hover:text-stone-700"
                   }`}
+                  title="Grid view"
                 >
                   <LayoutGrid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onViewModeChange?.("list")}
-                  className={`p-1.5 rounded-md transition-colors ${
+                  className={`p-1.5 rounded-full transition-all ${
                     viewMode === "list" 
-                      ? "bg-spenceSecondary text-white" 
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-white text-stone-900 shadow-sm" 
+                      : "text-stone-400 hover:text-stone-700"
                   }`}
+                  title="List view"
                 >
                   <List className="w-4 h-4" />
                 </button>

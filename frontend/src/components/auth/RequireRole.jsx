@@ -13,7 +13,7 @@ const RequireRole = ({ allowedRoles, children }) => {
   const user = JSON.parse(userString);
   const userRole = (user?.userType || '').trim().toUpperCase();
 
-  if (allowedRoles?.includes(userRole)) {
+  if (allowedRoles?.includes(userRole) || (userRole === 'ADMIN' && allowedRoles?.includes('EMPLOYER'))) {
     return children;
   }
 

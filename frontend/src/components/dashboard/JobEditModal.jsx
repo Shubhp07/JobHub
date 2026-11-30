@@ -148,15 +148,15 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
     >
       <form
         onSubmit={handleSubmit}
-        className="bg-spenceCard border border-[#1e3d4c] rounded-2xl p-6 max-w-xl w-full max-h-[90vh] overflow-auto shadow-2xl text-slate-300"
+        className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-auto shadow-2xl text-stone-900"
         noValidate
       >
-        <h2 className="text-2xl font-bold font-serif mb-6 text-white">
+        <h2 className="text-2xl font-serif font-normal mb-6 text-stone-900">
           Edit Job: {job.title}
         </h2>
 
         {error && (
-          <div className="mb-4 rounded bg-red-500/10 border border-red-500/30 p-3 text-red-400 font-medium" role="alert">
+          <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-700 text-xs font-medium" role="alert">
             {error}
           </div>
         )}
@@ -291,20 +291,20 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
         </div>
 
         {/* Buttons */}
-        <div className="flex justify-end space-x-3">
+        <div className="flex justify-end space-x-3 pt-4 border-t border-stone-100">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-6 py-2 rounded-full bg-spenceCard border border-[#1e3d4c] text-slate-300 hover:bg-spencePrimary/50 transition-all font-medium"
+            className="px-5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 transition-all text-xs font-semibold shadow-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className={`px-6 py-2 rounded-full text-white font-medium ${
-              loading ? "bg-spenceSecondary/50 cursor-not-allowed" : "bg-spenceSecondary hover:bg-[#e04523] shadow-sm hover:shadow-spenceSecondary/25"
+            className={`px-6 py-2 rounded-full text-white text-xs font-semibold ${
+              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 hover:bg-indigo-700 shadow-sm"
             } transition-all`}
           >
             {loading ? "Saving..." : "Save Changes"}

@@ -20,25 +20,24 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        String adminEmail = "admin@jobhub.com";
-        
-        // Check if the user already exists to prevent duplicate entries
-        if (userRepository.findByEmail(adminEmail).isEmpty()) {
-            User adminUser = new User();
-            adminUser.setFirstName("System");
-            adminUser.setLastName("Admin");
-            adminUser.setEmail(adminEmail);
-            
-            // It's crucial to encrypt the password before saving!
-            adminUser.setPassword(passwordEncoder.encode("admin123"));
-            
-            adminUser.setUserType(UserType.ADMIN);
-            adminUser.setEmailVerified(true);
-            adminUser.setEnabled(true);
-            adminUser.setIsActive(true);
-            
-            userRepository.save(adminUser);
-            System.out.println("✅ Seed user (Admin) created successfully.");
+        seedUser("admin@jobhub.com", "admin123", "System", "Admin", UserType.ADMIN);
+        seedUser("employer@jobhub.com", "employer123", "Acme", "Corp", UserType.EMPLOYER);
+        seedUser("jobseeker@jobhub.com", "seeker123", "John", "Doe", UserType.JOBSEEKER);
+    }
+
+    private void seedUser(String email, String password, String firstName, String lastName, UserType userType) {
+        if (userRepository.findByEmail(email).isEmpty()) {
+            User user = new User();
+            user.setFirstName(firstName);
+            user.setLastName(lastName);
+            user.setEmail(email);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setUserType(userType);
+            user.setEmailVerified(true);
+            user.setEnabled(true);
+            user.setIsActive(true);
+            userRepository.save(user);
+            System.out.println("✅ Seed user (" + userType + ") created successfully: " + email);
         }
     }
 }

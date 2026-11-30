@@ -110,6 +110,92 @@ const INITIAL_JOBS = [
   },
 ];
 
+const HERO_SCENARIOS = [
+  {
+    q: "I'm tired of interviewing for roles that never share the pay.",
+    a: 'Every listing shows its salary band and equity up front. Compare roles before you apply.',
+    href: '#roles-section',
+  },
+  {
+    q: 'I applied three weeks ago and heard nothing back.',
+    a: 'Message the hiring lead directly. Replies average 1.4 hrs, with no ATS in between.',
+    href: '#how-it-works',
+  },
+  {
+    q: 'Did anyone even read my application?',
+    a: 'Track every stage: Received, Screening, Technical, Offer. You always know where you are.',
+    href: '#how-it-works',
+  },
+];
+
+function HeroQA() {
+  const [i, setI] = useState(0);
+  const [ready, setReady] = useState(false);
+  const s = HERO_SCENARIOS[i];
+
+  // wait for the hero image to finish animating in, then start
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 1800);
+    return () => clearTimeout(t);
+  }, []);
+
+  // only start cycling once ready
+  useEffect(() => {
+    if (!ready) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    const t = setTimeout(() => setI((p) => (p + 1) % HERO_SCENARIOS.length), 6000);
+    return () => clearTimeout(t);
+  }, [i, ready]);
+
+  if (!ready) return null;
+
+
+
+  return (
+    <div className="absolute inset-0 pointer-events-none">
+      {/* Live badge */}
+      <div className="absolute top-4 right-4 sm:top-5 sm:right-5 flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-950/40 backdrop-blur-md border border-white/20 text-white font-mono text-[11px] font-semibold">
+        <span className="relative flex w-2 h-2">
+          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+          <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" />
+        </span>
+        {ROLE_COUNT} roles live
+      </div>
+
+      {/* Conversation */}
+      {/* Conversation (centered in the visible area, above the search dock) */}
+      <div className="absolute inset-x-0 top-0 bottom-14 flex items-center justify-center px-4">
+        <div className="w-full max-w-lg flex flex-col gap-3">
+          <div
+            key={`q${i}`}
+            className="anim-fade-up self-end max-w-[88%] sm:max-w-[80%] flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-stone-950 text-stone-100 text-xs sm:text-sm leading-snug shadow-2xl"
+          >
+            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+            <span>{s.q}</span>
+          </div>
+
+          <div
+            key={`a${i}`}
+            className="anim-fade-up self-start max-w-[88%] sm:max-w-[80%] flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-white text-stone-700 text-xs sm:text-sm leading-snug shadow-2xl"
+            style={{ animationDelay: '0.6s' }}
+          >
+            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+            <div>
+              <p>{s.a}</p>
+              <a
+                href={s.href}
+                className="pointer-events-auto inline-block mt-2 font-semibold text-emerald-700 hover:text-emerald-900"
+              >
+                See how
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 // Stats are derived from the data so they never contradict the cards
 const ROLE_COUNT = INITIAL_JOBS.length;
 const COMPANY_COUNT = new Set(INITIAL_JOBS.map((j) => j.company)).size;
@@ -568,12 +654,9 @@ const LandingPage = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/10 to-transparent" />
 
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-max max-w-[90%]">
-                <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-stone-950/80 backdrop-blur-md border border-white/15 text-stone-100 text-xs sm:text-sm shadow-2xl">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                  <span className="font-medium text-stone-200">Hiring leads reply in 1.4 hrs on average</span>
-                </div>
-              </div>
+
+              <HeroQA />
+
             </div>
 
             {/* ── Search dock ── */}

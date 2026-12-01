@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /* ─── Config ───────────────────────────────────────────────────────────── */
 // TODO: download this image, save it as /public/hero.webp and set HERO_IMG = '/hero.webp'
@@ -23,6 +24,159 @@ const FOOTER_COLUMNS = [
   // TODO: create /terms and /privacy pages, or remove this column
   { title: 'Legal', links: [['Terms', '/terms'], ['Privacy', '/privacy']] },
 ];
+
+const MODE_LABEL = { fulltime: 'Full-time', contract: 'Contract', lead: 'Fractional / Lead' };
+
+const STACK_POS = [
+  { scale: 1, y: 12 },
+  { scale: 0.95, y: -16 },
+  { scale: 0.9, y: -44 },
+];
+const STACK_EXIT = { y: 340, scale: 1, zIndex: 10 };
+const STACK_ENTER = { y: -16, scale: 0.9 };
+
+function FooterMeta({ meta }) {
+  if (meta.type === 'recruiter') return <><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" /><span className="truncate">{meta.text}</span></>;
+  if (meta.type === 'badge') return <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">{meta.text}</span>;
+  if (meta.type === 'icon') return <div className="flex items-center gap-1"><span className="material-symbols-outlined text-xs text-stone-400" aria-hidden="true">{meta.icon}</span><span>{meta.text}</span></div>;
+  if (meta.type === 'dot') return <div className="flex items-center gap-1"><span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} /><span>{meta.text}</span></div>;
+  return <span className="truncate">{meta.text}</span>;
+}
+
+function RoleCardBody({ job, interactive, isBookmarked, onToggleBookmark }) {
+  return (
+    <div className="flex h-full w-full flex-col gap-4 p-6">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center font-serif text-xl font-bold shrink-0 ring-1 ring-black/5"
+            style={{ backgroundColor: job.logoBg, color: job.logoColor }}
+          >
+            {job.logoText}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-bold text-stone-900 truncate">{job.company}</span>
+              {job.verified && (
+                <span className="material-symbols-outlined text-sm text-emerald-500" aria-label="Verified" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+              )}
+            </div>
+            <span className="text-[11px] text-stone-400 font-medium">Posted {job.timeAgo}</span>
+          </div>
+        </div>
+
+        {interactive && (
+          <button
+            type="button"
+            aria-label={isBookmarked ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
+            aria-pressed={isBookmarked}
+            className={`p-2 rounded-full transition-colors shrink-0 ${isBookmarked ? 'bg-indigo-50 text-indigo-600' : 'text-stone-300 hover:text-stone-600 hover:bg-stone-100'}`}
+            onClick={() => onToggleBookmark(job.id)}
+          >
+            <span className="material-symbols-outlined text-lg" style={isBookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}>bookmark</span>
+          </button>
+        )}
+      </div>
+
+      {/* Title + meta */}
+      <div className="space-y-1.5">
+        <h3 className="font-serif text-xl sm:text-2xl font-normal text-stone-900 tracking-tight leading-snug line-clamp-2">{job.title}</h3>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
+          <span className="inline-flex items-center gap-1">
+            <span className="material-symbols-outlined text-sm text-stone-400" aria-hidden="true">{job.location.includes('Hybrid') ? 'apartment' : 'public'}</span>
+            {job.location}
+          </span>
+          <span className="w-1 h-1 rounded-full bg-stone-300" aria-hidden="true" />
+          <span>{MODE_LABEL[job.mode]}</span>
+        </div>
+      </div>
+
+      {/* Compensation */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 border border-stone-100 px-4 py-3">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-0.5">Compensation</div>
+          <div className="font-serif text-2xl text-stone-900 leading-none">{job.salaryText}</div>
+        </div>
+        <span className={`font-mono text-[10px] px-2.5 py-1 rounded-full font-semibold border ${job.equityStyle}`}>{job.equityText}</span>
+      </div>
+
+      {/* Tags */}
+      <div className="flex flex-wrap gap-1.5">
+        {job.tags.slice(0, 3).map((tag) => (
+          <span key={tag.name} className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${tag.type === 'badge' ? 'bg-indigo-50 text-indigo-600 border border-indigo-100' : 'bg-stone-100 text-stone-600 font-mono'}`}>
+            {tag.name}
+          </span>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-stone-100 pt-3">
+        <div className="flex items-center gap-1.5 text-[11px] text-stone-500 min-w-0"><FooterMeta meta={job.footerMeta} /></div>
+        <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+          <span className="relative flex w-1.5 h-1.5">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          </span>
+          Open
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function RoleStack({ jobs, bookmarkedJobs, onToggleBookmark }) {
+  const [n, setN] = useState(0); // total advances; also keeps motion keys unique
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
+  const count = jobs.length;
+  const visible = Math.min(3, count);
+
+  useEffect(() => { setN(0); }, [jobs]);
+
+  useEffect(() => {
+    if (paused || reduce || count < 2) return;
+    const t = setInterval(() => setN((p) => p + 1), 4500);
+    return () => clearInterval(t);
+  }, [paused, reduce, count]);
+
+  const cards = Array.from({ length: visible }, (_, k) => ({ key: n + k, job: jobs[(n + k) % count] }));
+
+  return (
+    <div
+      className="flex flex-col items-center"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="relative h-[400px] w-full max-w-[560px] overflow-hidden">
+        <AnimatePresence initial={false}>
+          {cards.map(({ key, job }, index) => (
+            <motion.div
+              key={key}
+              initial={index > 0 && index === visible - 1 ? STACK_ENTER : undefined}
+              animate={STACK_POS[index]}
+              exit={index === 0 ? STACK_EXIT : undefined}
+              transition={reduce ? { duration: 0 } : { type: 'spring', duration: 1, bounce: 0 }}
+              style={{ zIndex: 3 - index, left: '50%', x: '-50%', bottom: 0 }}
+              aria-hidden={index > 0}
+              className={`absolute h-[330px] w-[min(92vw,512px)] overflow-hidden rounded-t-3xl border-x border-t border-stone-200 bg-white shadow-xl will-change-transform ${index > 0 ? 'pointer-events-none' : ''}`}
+            >
+              <div className="h-1 w-full" style={{ background: job.logoBg }} />
+              <RoleCardBody
+                job={job}
+                interactive={index === 0}
+                isBookmarked={bookmarkedJobs.includes(job.id)}
+                onToggleBookmark={onToggleBookmark}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
 
 /* ─── Data ─────────────────────────────────────────────────────────────── */
 // salaryUsd = top of the band in $k (for sorting), postedHrs = hours since posted,
@@ -149,6 +303,8 @@ function HeroQA() {
   }, [i, ready]);
 
   if (!ready) return null;
+
+
 
 
 
@@ -551,7 +707,7 @@ const LandingPage = () => {
         className={`absolute top-0 left-0 right-0 z-50 border-b ${menuOpen ? 'glass border-stone-200/50' : 'bg-transparent border-transparent'
           }`}
       >
-        <div className="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
+        <div className="h-16 max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-10">
             <Link className="flex items-center gap-3" to="/">
               <Logo />
@@ -582,7 +738,7 @@ const LandingPage = () => {
         </div>
 
         {menuOpen && (
-          <nav className="md:hidden border-t border-stone-200/60 px-6 py-2 flex flex-col bg-white/95" aria-label="Mobile">
+          <nav className="md:hidden border-t border-stone-200/60 py-2 flex flex-col bg-white/95" aria-label="Mobile">
             {[...NAV_LINKS, ['Log in', '/login']].map(([label, href]) => (
               <NavLink
                 key={label}
@@ -599,7 +755,7 @@ const LandingPage = () => {
 
       <main className="w-full pt-16 min-h-screen">
         {/* ── HERO ── */}
-        <section className="relative max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-12 w-full">
+        <section className="relative max-w-7xl mx-auto pt-16 pb-12 w-full">
           <div className="hero-glow absolute inset-x-0 top-0 h-72 pointer-events-none" />
 
           <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-10 relative z-10">
@@ -753,7 +909,7 @@ const LandingPage = () => {
 
         {/* ── Logo strip ── */}
         <section id="companies" className="py-14">
-          <p className="text-center text-sm text-stone-500 mb-10 px-6">Teams hiring on JobHub right now</p>
+          <p className="text-center text-sm text-stone-500 mb-10">Teams hiring on JobHub right now</p>
 
           <div
             className="company-viewport overflow-hidden"
@@ -790,7 +946,7 @@ const LandingPage = () => {
           style={{ '--runway': `${STEPS.length * 45 + 40}vh` }}
         >
           <div className="md:sticky md:top-0 md:h-screen flex items-center py-16 md:py-0">
-            <div className="max-w-7xl mx-auto w-full px-6 lg:px-12 grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="max-w-7xl mx-auto w-full grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
 
               {/* Left: steps */}
               <div>
@@ -848,7 +1004,7 @@ const LandingPage = () => {
         <section
           id="roles-section"
           ref={jobsReveal.ref}
-          className={`max-w-7xl mx-auto px-6 lg:px-12 py-16 w-full reveal ${jobsReveal.visible ? 'visible' : ''}`}
+          className={`max-w-7xl mx-auto py-16 w-full reveal ${jobsReveal.visible ? 'visible' : ''}`}
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="space-y-2">
@@ -856,20 +1012,6 @@ const LandingPage = () => {
               <p className="text-sm text-stone-500">
                 {filteredJobs.length} {filteredJobs.length === 1 ? 'role' : 'roles'} · Sample listings for demo purposes
               </p>
-            </div>
-
-            <div className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-medium self-start sm:self-auto">
-              <span className="material-symbols-outlined text-sm text-stone-400" aria-hidden="true">swap_vert</span>
-              <select
-                aria-label="Sort roles"
-                className="!bg-transparent font-medium cursor-pointer focus:outline-none !border-none !ring-0 text-stone-700"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option>Highest compensation</option>
-                <option>Most relevant</option>
-                <option>Recently posted</option>
-              </select>
             </div>
           </div>
 
@@ -885,159 +1027,69 @@ const LandingPage = () => {
             </div>
           )}
 
-          <div className="grid gap-5 w-full grid-cols-1 md:grid-cols-2">
-            {pagedJobs.map((job, idx) => {
-              const isBookmarked = bookmarkedJobs.includes(job.id);
-              return (
-                <article
-                  key={job.id}
-                  className={`group relative bg-white rounded-2xl border border-stone-200/80 card-hover flex flex-col overflow-hidden reveal ${jobsReveal.visible ? 'visible' : ''} reveal-delay-${Math.min(idx + 1, 4)}`}
-                >
-                  <div className="h-[3px] w-full" style={{ background: `linear-gradient(90deg, ${job.logoBg}, ${job.logoBg}99)` }} />
-
-                  <div className="p-5 sm:p-6 flex flex-col gap-4 flex-1">
-                    {/* Header row */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3.5">
-                        <div
-                          className="w-11 h-11 rounded-xl flex items-center justify-center font-serif text-xl font-bold shrink-0"
-                          style={{ backgroundColor: job.logoBg, color: job.logoColor }}
-                        >
-                          {job.logoText}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-sans text-sm font-bold text-stone-900">{job.company}</span>
-                            {job.verified && (
-                              <span className="material-symbols-outlined text-sm text-emerald-500" aria-label="Verified" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                            )}
-                            <span className="text-stone-300 text-xs">•</span>
-                            <span className="text-[11px] text-stone-400 font-medium">{job.timeAgo}</span>
-                          </div>
-                          <div className="flex items-center gap-1 mt-0.5">
-                            <span className="material-symbols-outlined text-[11px] text-stone-400" aria-hidden="true">
-                              {job.location.includes('Hybrid') ? 'apartment' : 'public'}
-                            </span>
-                            <span className="text-[11px] text-stone-400">{job.location}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={isBookmarked ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
-                        aria-pressed={isBookmarked}
-                        className={`p-2 rounded-full transition-colors shrink-0 ${isBookmarked ? 'bg-indigo-50 text-indigo-600' : 'text-stone-300 hover:text-stone-600 hover:bg-stone-100'}`}
-                        onClick={() => toggleBookmark(job.id)}
-                      >
-                        <span className="material-symbols-outlined text-lg" style={isBookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}>bookmark</span>
-                      </button>
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="font-serif text-lg sm:text-xl font-normal text-stone-900 tracking-tight leading-snug group-hover:text-indigo-700 transition-colors duration-200">
-                      {job.title}
-                    </h3>
-
-                    {/* Salary */}
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-serif text-2xl font-normal text-stone-900">{job.salaryText}</span>
-                      <span className={`font-mono text-[10px] px-2.5 py-1 rounded-full font-semibold border ${job.equityStyle}`}>{job.equityText}</span>
-                    </div>
-
-                    {/* Description (one line) */}
-                    <p className="text-sm text-stone-500 line-clamp-1">{job.description}</p>
-
-                    {/* Tags (first 3) */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {job.tags.slice(0, 3).map((tag) => (
-                        <span key={tag.name} className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${tag.type === 'badge' ? 'bg-indigo-50 text-indigo-600 border border-indigo-100' : 'bg-stone-100 text-stone-600 font-mono'}`}>
-                          {tag.name}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Footer */}
-                    <div className="mt-auto pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-[11px] text-stone-500 min-w-0">
-                        {job.footerMeta.type === 'recruiter' && (
-                          <><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" /><span className="truncate">{job.footerMeta.text}</span></>
-                        )}
-                        {job.footerMeta.type === 'badge' && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">{job.footerMeta.text}</span>
-                        )}
-                        {job.footerMeta.type === 'icon' && (
-                          <div className="flex items-center gap-1"><span className="material-symbols-outlined text-xs text-stone-400" aria-hidden="true">{job.footerMeta.icon}</span><span>{job.footerMeta.text}</span></div>
-                        )}
-                        {job.footerMeta.type === 'dot' && (
-                          <div className="flex items-center gap-1"><span className={`w-1.5 h-1.5 rounded-full ${job.footerMeta.dotColor}`} /><span>{job.footerMeta.text}</span></div>
-                        )}
-                        {job.footerMeta.type === 'text_only' && <span className="truncate">{job.footerMeta.text}</span>}
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        {job.actionType === 'chat_quick' && (
-                          <>
-                            <button className="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-100 transition-colors" onClick={() => showToast(`Chat opened with ${job.company}`)}>Chat</button>
-                            <button className="px-4 py-1.5 rounded-full text-white text-xs font-semibold bg-stone-900 hover:bg-indigo-700 transition-colors" onClick={() => showToast(`Quick apply sent to ${job.company}`)}>Quick apply</button>
-                          </>
-                        )}
-                        {job.actionType === 'chat_apply_now' && (
-                          <>
-                            <button className="px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-200 transition-colors" onClick={() => showToast(`Chat requested with ${job.company}`)}>Chat</button>
-                            <button className="px-4 py-1.5 rounded-full text-white text-xs font-semibold bg-stone-900 hover:bg-indigo-700 transition-colors" onClick={() => showToast(`Application submitted to ${job.company}`)}>Apply now</button>
-                          </>
-                        )}
-                        {job.actionType === 'quick_apply_only' && (
-                          <button className="px-4 py-1.5 rounded-full text-white text-xs font-semibold bg-stone-900 hover:bg-indigo-700 transition-colors" onClick={() => showToast(`Quick apply sent to ${job.company}`)}>Quick apply</button>
-                        )}
-                        {job.actionType === 'apply_directly' && (
-                          <button className="px-4 py-1.5 rounded-full text-white text-xs font-semibold bg-stone-900 hover:bg-indigo-700 transition-colors" onClick={() => showToast(`Application portal opened for ${job.company}`)}>Apply directly</button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Pagination */}
           {filteredJobs.length > 0 && (
-            <div className="pt-8 flex items-center justify-between">
-              <span className="text-xs text-stone-400">
-                Showing {pageStart + 1} to {Math.min(pageStart + PAGE_SIZE, filteredJobs.length)} of {filteredJobs.length} roles
-              </span>
-              {totalPages > 1 && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={currentPage === 1}
-                    onClick={() => goToPage(currentPage - 1)}
-                    className="px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition-colors disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      type="button"
-                      aria-current={currentPage === page ? 'page' : undefined}
-                      className={`px-3.5 py-2 rounded-full text-xs font-medium transition-colors ${currentPage === page ? 'bg-stone-900 text-white' : 'bg-white hover:bg-stone-100 text-stone-700 border border-stone-200'}`}
-                      onClick={() => goToPage(page)}
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
+              {/* ── Left: animated card stack ── */}
+              <div className="w-full lg:w-[52%] shrink-0">
+                <RoleStack
+                  jobs={filteredJobs}
+                  bookmarkedJobs={bookmarkedJobs}
+                  onToggleBookmark={toggleBookmark}
+                />
+              </div>
+
+              {/* ── Right: role list ── */}
+              <div className="w-full lg:w-[48%] flex flex-col gap-2.5 max-h-[480px] overflow-y-auto pr-1">
+                {filteredJobs.map((job, idx) => {
+                  const bookmarked = bookmarkedJobs.includes(job.id);
+                  return (
+                    <div
+                      key={job.id}
+                      className="group flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-white border border-stone-200/80 hover:border-indigo-200 hover:shadow-sm transition-all cursor-pointer"
                     >
-                      {page}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    disabled={currentPage === totalPages}
-                    onClick={() => goToPage(currentPage + 1)}
-                    className="px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition-colors disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+                      {/* Logo */}
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center font-serif text-sm font-bold shrink-0 ring-1 ring-black/5"
+                        style={{ backgroundColor: job.logoBg, color: job.logoColor }}
+                      >
+                        {job.logoText}
+                      </div>
+
+                      {/* Text */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline gap-1.5 min-w-0">
+                          <span className="text-xs font-semibold text-stone-500 truncate">{job.company}</span>
+                          {job.verified && (
+                            <span className="material-symbols-outlined text-[11px] text-emerald-500 shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                          )}
+                        </div>
+                        <p className="text-sm font-medium text-stone-800 truncate leading-snug mt-0.5 group-hover:text-indigo-700 transition-colors">
+                          {job.title}
+                        </p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="font-mono text-[10px] text-stone-400">{job.salaryText}</span>
+                          <span className="w-1 h-1 rounded-full bg-stone-300" aria-hidden="true" />
+                          <span className="text-[10px] text-stone-400">{MODE_LABEL[job.mode]}</span>
+                        </div>
+                      </div>
+
+                      {/* Bookmark + index */}
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <button
+                          type="button"
+                          aria-label={bookmarked ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
+                          aria-pressed={bookmarked}
+                          className={`p-1.5 rounded-full transition-colors ${bookmarked ? 'bg-indigo-50 text-indigo-600' : 'text-stone-300 hover:text-stone-500 hover:bg-stone-100'}`}
+                          onClick={() => toggleBookmark(job.id)}
+                        >
+                          <span className="material-symbols-outlined text-sm" style={bookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}>bookmark</span>
+                        </button>
+                        <span className="font-mono text-[9px] text-stone-300 tabular-nums">{idx + 1}/{filteredJobs.length}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>
@@ -1045,7 +1097,7 @@ const LandingPage = () => {
         {/* ── Platform value ── */}
         <section
           ref={bentoReveal.ref}
-          className={`max-w-7xl mx-auto px-6 lg:px-12 pb-16 reveal ${bentoReveal.visible ? 'visible' : ''}`}
+          className={`max-w-7xl mx-auto pb-16 reveal ${bentoReveal.visible ? 'visible' : ''}`}
         >
           <div className="border-t border-stone-200/70 pt-16">
             <div className="text-center max-w-xl mx-auto mb-12 space-y-3">
@@ -1090,7 +1142,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── Reviews ── */}
-        <section className="max-w-7xl mx-auto px-6 lg:px-12 py-20">
+        <section className="max-w-7xl mx-auto py-20">
           <div className="grid md:grid-cols-[1.4fr_1fr] gap-12 lg:gap-24 items-center">
 
             <div>
@@ -1144,7 +1196,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── For employers ── */}
-        <section id="employers" className="max-w-7xl mx-auto px-6 lg:px-12 pb-20">
+        <section id="employers" className="max-w-7xl mx-auto pb-20">
           <div className="rounded-3xl bg-white border border-stone-200/80 p-8 sm:p-12 grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
             <div className="space-y-4">
               <H2>Hiring? Show the whole offer.</H2>
@@ -1170,7 +1222,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── FAQ ── */}
-        <section id="faq" className="max-w-3xl mx-auto px-6 lg:px-12 pb-20">
+        <section id="faq" className="max-w-3xl mx-auto pb-20">
           <H2 className="text-center mb-10">Questions, answered</H2>
           <div className="border-t border-stone-200">
             {FAQS.map((item) => (
@@ -1188,7 +1240,7 @@ const LandingPage = () => {
         {/* ── CTA banner ── */}
         <section
           ref={bannerReveal.ref}
-          className={`max-w-7xl mx-auto px-6 lg:px-12 pb-20 reveal ${bannerReveal.visible ? 'visible' : ''}`}
+          className={`max-w-7xl mx-auto pb-20 reveal ${bannerReveal.visible ? 'visible' : ''}`}
         >
           <div className="relative overflow-hidden rounded-3xl bg-stone-900 text-stone-100 p-10 sm:p-14 shadow-2xl">
             <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
@@ -1221,7 +1273,7 @@ const LandingPage = () => {
 
       {/* ── Footer ── */}
       <footer className="w-full bg-white border-t border-stone-200/70 py-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+        <div className="max-w-7xl mx-auto grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
           <div className="space-y-4">
             <Logo className="opacity-80" />
             <p className="text-xs text-stone-400 max-w-[18rem] leading-relaxed">
@@ -1252,7 +1304,7 @@ const LandingPage = () => {
           ))}
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 mt-10 pt-6 border-t border-stone-100">
+        <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-stone-100">
           <span className="text-xs text-stone-400">© 2026 JobHub</span>
         </div>
       </footer>

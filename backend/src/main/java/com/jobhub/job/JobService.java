@@ -65,12 +65,20 @@ public class JobService {
         return convertToResponse(job);
     }
 
+    public Page<JobResponse> getAllJobsForAdmin(String keyword, Job.JobStatus status, Pageable pageable) {
+        String normalizedKeyword = (keyword == null) ? "" : keyword.trim();
+        Page<Job> jobs = (status != null)
+                ? jobRepository.findAllJobsForAdminByStatus(normalizedKeyword, status, pageable)
+                : jobRepository.findAllJobsForAdmin(normalizedKeyword, pageable);
+        return jobs.map(this::convertToResponse);
+    }
+
     public JobResponse createJob(JobCreateRequest request, String employerEmail) {
         User employer = userRepository.findByEmail(employerEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Employer not found"));
 
-        if (employer.getUserType() != UserType.EMPLOYER) {
-            throw new AccessDeniedException("Only employers can create job postings");
+        if (employer.getUserType() != UserType.EMPLOYER && employer.getUserType() != UserType.ADMIN) {
+            throw new AccessDeniedException("Only employers or admins can create job postings");
         }
 
         var jobExists = jobRepository.findByTitleIgnoreCaseAndLocationIgnoreCaseAndEmployer(
@@ -103,14 +111,16 @@ public class JobService {
         return convertToResponse(savedJob);
     }
 
-    public JobResponse updateJob(Long jobId, JobUpdateRequest request, String employerEmail) {
+    public JobResponse updateJob(Long jobId, JobUpdateRequest request, String userEmail) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with id: " + jobId));
 
-        User employer = userRepository.findByEmail(employerEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Employer not found"));
+        User actor = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (!job.getEmployer().getId().equals(employer.getId())) {
+        boolean isAdmin = actor.getUserType() == UserType.ADMIN;
+        boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(actor.getId());
+        if (!isOwner && !isAdmin) {
             throw new AccessDeniedException("You can only update your own job postings");
         }
 
@@ -126,33 +136,43 @@ public class JobService {
         job.setCompanyLogo(request.getCompanyLogo());
         job.setApplicationDeadline(request.getApplicationDeadline());
         job.setJobLink(request.getJobLink());
+        if (request.getStatus() != null) {
+            job.setStatus(request.getStatus());
+        }
+        if (request.getSkills() != null) {
+            job.setSkills(request.getSkills().isEmpty() ? null : String.join(",", request.getSkills()));
+        }
 
         Job updatedJob = jobRepository.save(job);
         return convertToResponse(updatedJob);
     }
 
-    public void deleteJob(Long jobId, String employerEmail) {
+    public void deleteJob(Long jobId, String userEmail) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with id: " + jobId));
 
-        User employer = userRepository.findByEmail(employerEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Employer not found"));
+        User actor = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (!job.getEmployer().getId().equals(employer.getId())) {
+        boolean isAdmin = actor.getUserType() == UserType.ADMIN;
+        boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(actor.getId());
+        if (!isOwner && !isAdmin) {
             throw new AccessDeniedException("You can only delete your own job postings");
         }
 
         jobRepository.delete(job);
     }
 
-    public JobResponse updateJobStatus(Long jobId, Job.JobStatus status, String employerEmail) {
+    public JobResponse updateJobStatus(Long jobId, Job.JobStatus status, String userEmail) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with id: " + jobId));
 
-        User employer = userRepository.findByEmail(employerEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Employer not found"));
+        User actor = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (!job.getEmployer().getId().equals(employer.getId())) {
+        boolean isAdmin = actor.getUserType() == UserType.ADMIN;
+        boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(actor.getId());
+        if (!isOwner && !isAdmin) {
             throw new AccessDeniedException("You can only update your own job postings");
         }
 

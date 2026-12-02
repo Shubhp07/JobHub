@@ -27,6 +27,29 @@ public interface JobRepository extends JpaRepository<Job, Long> {
 
     Page<Job> findByEmployer(User employer, Pageable pageable);
 
+    List<Job> findByEmployer(User employer);
+
+    @Query("SELECT j FROM Job j LEFT JOIN j.employer e WHERE " +
+           "(:keyword = '' OR " +
+           "LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(j.company, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(j.location, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(e.email, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(CONCAT(COALESCE(e.firstName, ''), ' ', COALESCE(e.lastName, ''))) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<Job> findAllJobsForAdmin(@Param("keyword") String keyword, Pageable pageable);
+
+    @Query("SELECT j FROM Job j LEFT JOIN j.employer e WHERE j.status = :status AND " +
+           "(:keyword = '' OR " +
+           "LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(j.company, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(j.location, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(COALESCE(e.email, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(CONCAT(COALESCE(e.firstName, ''), ' ', COALESCE(e.lastName, ''))) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<Job> findAllJobsForAdminByStatus(
+        @Param("keyword") String keyword,
+        @Param("status") Job.JobStatus status,
+        Pageable pageable);
+
     long countByEmployer(User employer);
 
     @Query("SELECT COUNT(j) FROM Job j WHERE j.employer.id = :employerId AND j.status = :status")

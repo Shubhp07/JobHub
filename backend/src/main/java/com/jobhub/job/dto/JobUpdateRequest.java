@@ -2,6 +2,7 @@ package com.jobhub.job.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.jobhub.job.Job;
 
@@ -41,6 +42,10 @@ public class JobUpdateRequest {
     private LocalDateTime applicationDeadline;
 
     private String jobLink;
+
+    private Job.JobStatus status;
+
+    private List<String> skills;
 
     // Constructors
     public JobUpdateRequest() {}
@@ -85,5 +90,21 @@ public class JobUpdateRequest {
 
     public void setJobLink(String jobLink) {
         this.jobLink = jobLink;
+    }
+
+    public Job.JobStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(Job.JobStatus status) {
+        this.status = status;
+    }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<String> skills) {
+        this.skills = skills;
     }
 }

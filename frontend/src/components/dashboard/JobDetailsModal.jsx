@@ -1,7 +1,13 @@
 import React from "react";
-import { X, MapPin, Clock, DollarSign, Users, Calendar } from "lucide-react";
+import { X, MapPin, Clock, DollarSign, Users, Calendar, Check } from "lucide-react";
 
-export default function JobDetailsModal({ job, onClose }) {
+export default function JobDetailsModal({
+  job,
+  onClose,
+  onApply,
+  isApplied = false,
+  isApplying = false,
+}) {
   if (!job) return null;
 
   // Helper to parse multi-line strings or arrays into arrays of strings
@@ -105,21 +111,55 @@ export default function JobDetailsModal({ job, onClose }) {
           </section>
         )}
 
-        {/* Application Link */}
-        {job.jobLink ? (
-          <a
-            href={job.jobLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-2 px-6 py-2.5 bg-stone-900 text-white rounded-full hover:bg-indigo-700 shadow-sm transition-all text-xs font-semibold"
-          >
-            Apply on Company Portal →
-          </a>
-        ) : (
-          <p className="mt-2 text-stone-400 italic text-xs font-sans">
-            Application link not provided.
-          </p>
-        )}
+        {/* Actions */}
+        <div className="mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center gap-3">
+          {onApply && (
+            <button
+              type="button"
+              onClick={() => onApply(job)}
+              disabled={isApplied || isApplying}
+              className={`inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-all ${
+                isApplied
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
+                  : isApplying
+                    ? "bg-stone-700 text-white opacity-75 cursor-wait"
+                    : "bg-stone-900 text-white hover:bg-indigo-700 active:scale-[0.98]"
+              }`}
+            >
+              {isApplied ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  Applied
+                </>
+              ) : isApplying ? (
+                "Applying..."
+              ) : (
+                "Apply Now"
+              )}
+            </button>
+          )}
+
+          {job.jobLink ? (
+            <a
+              href={job.jobLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-block px-6 py-2.5 rounded-full shadow-sm transition-all text-xs font-semibold ${
+                onApply
+                  ? "bg-white text-stone-700 border border-stone-200 hover:bg-stone-50"
+                  : "bg-stone-900 text-white hover:bg-indigo-700"
+              }`}
+            >
+              Apply on Company Portal →
+            </a>
+          ) : (
+            !onApply && (
+              <p className="text-stone-400 italic text-xs font-sans">
+                Application link not provided.
+              </p>
+            )
+          )}
+        </div>
       </div>
     </div>
   );

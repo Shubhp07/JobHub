@@ -69,7 +69,9 @@ const Login = () => {
 
         if (role === "JOBSEEKER") {
           navigate("/dashboard/jobseeker");
-        } else if (role === "EMPLOYER" || role === "ADMIN") {
+        } else if (role === "ADMIN") {
+          navigate("/dashboard/admin");
+        } else if (role === "EMPLOYER") {
           navigate("/dashboard/employer");
         } else {
           navigate("/");

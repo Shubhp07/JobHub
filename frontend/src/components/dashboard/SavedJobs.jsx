@@ -1,230 +1,258 @@
-import React, { useState } from 'react';
-import { 
-  Bookmark, 
-  MapPin, 
-  Clock, 
-  DollarSign, 
-  Star,
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Bookmark,
+  MapPin,
+  Clock,
   Trash2,
-  ExternalLink,
-  Filter
-} from 'lucide-react';
+  Eye,
+  Check,
+  Briefcase,
+} from "lucide-react";
+import { toast } from "react-toastify";
+import PageHeader from "../shared/PageHeader";
+import JobDetailsModal from "./JobDetailsModal";
+import {
+  getSavedJobs,
+  removeSavedJob as apiRemoveSavedJob,
+  applyToJob as apiApplyToJob,
+  getMyApplications,
+} from "../../api/applications";
+
+const formatSalary = (job) => {
+  if (job.salaryMin != null && job.salaryMax != null) {
+    return `$${Number(job.salaryMin).toLocaleString()} – $${Number(job.salaryMax).toLocaleString()}`;
+  }
+  if (job.salary) return job.salary;
+  return "Competitive compensation";
+};
 
 const SavedJobs = () => {
-  const [savedJobs, setSavedJobs] = useState([
-    {
-      id: 1,
-      title: 'Senior React Developer',
-      company: 'TechFlow Solutions',
-      location: 'San Francisco, CA',
-      type: 'Full-time',
-      salary: '$120k - $150k',
-      savedDate: '2024-01-15',
-      logo: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=60&h=60&fit=crop',
-      tags: ['React', 'TypeScript', 'Node.js'],
-      description: 'We are looking for a Senior React Developer to join our growing team and help build the next generation of web applications.',
-      match: '95%',
-      urgent: true
-    },
-    {
-      id: 2,
-      title: 'Frontend Engineer',
-      company: 'StartupXYZ',
-      location: 'Remote',
-      type: 'Full-time',
-      salary: '$100k - $130k',
-      savedDate: '2024-01-14',
-      logo: 'https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=60&h=60&fit=crop',
-      tags: ['Vue.js', 'JavaScript', 'CSS'],
-      description: 'Join our innovative team as a Frontend Engineer and help build cutting-edge user interfaces.',
-      match: '88%',
-      urgent: false
-    },
-    {
-      id: 3,
-      title: 'Full Stack Developer',
-      company: 'Digital Innovations',
-      location: 'New York, NY',
-      type: 'Contract',
-      salary: '$80 - $100/hr',
-      savedDate: '2024-01-12',
-      logo: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=60&h=60&fit=crop',
-      tags: ['React', 'Python', 'AWS'],
-      description: 'We need a Full Stack Developer for a 6-month contract project building a modern web platform.',
-      match: '82%',
-      urgent: false
-    },
-    {
-      id: 4,
-      title: 'JavaScript Developer',
-      company: 'WebCraft Agency',
-      location: 'Austin, TX',
-      type: 'Full-time',
-      salary: '$90k - $110k',
-      savedDate: '2024-01-10',
-      logo: 'https://images.pexels.com/photos/3184360/pexels-photo-3184360.jpeg?auto=compress&cs=tinysrgb&w=60&h=60&fit=crop',
-      tags: ['JavaScript', 'React', 'MongoDB'],
-      description: 'Looking for a passionate JavaScript Developer to work on exciting client projects.',
-      match: '79%',
-      urgent: false
+  const [savedJobs, setSavedJobs] = useState([]);
+  const [appliedJobs, setAppliedJobs] = useState(new Set());
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [applyingJobId, setApplyingJobId] = useState(null);
+
+  useEffect(() => {
+    const loadSaved = async () => {
+      setLoading(true);
+      try {
+        const [savedRes, appsRes] = await Promise.allSettled([
+          getSavedJobs(),
+          getMyApplications(),
+        ]);
+        if (savedRes.status === "fulfilled") {
+          setSavedJobs(savedRes.value?.content || []);
+        }
+        if (appsRes.status === "fulfilled") {
+          setAppliedJobs(
+            new Set((appsRes.value?.content || []).map((a) => a.jobId))
+          );
+        }
+      } catch (err) {
+        console.error("Failed to fetch saved jobs:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadSaved();
+  }, []);
+
+  const handleRemoveJob = async (jobId) => {
+    const prev = savedJobs;
+    setSavedJobs((items) => items.filter((job) => job.id !== jobId));
+    try {
+      await apiRemoveSavedJob(jobId);
+      toast.info("Removed from saved roles.");
+    } catch (err) {
+      setSavedJobs(prev);
+      toast.error(err.message || "Failed to remove saved role.");
     }
-  ]);
-
-  const [sortBy, setSortBy] = useState('newest');
-
-  const handleRemoveJob = (jobId) => {
-    setSavedJobs(savedJobs.filter(job => job.id !== jobId));
   };
 
-  const sortedJobs = [...savedJobs].sort((a, b) => {
-    switch (sortBy) {
-      case 'newest':
-        return new Date(b.savedDate) - new Date(a.savedDate);
-      case 'oldest':
-        return new Date(a.savedDate) - new Date(b.savedDate);
-      case 'match':
-        return parseInt(b.match) - parseInt(a.match);
-      case 'salary':
-        const getSalaryValue = (salary) => {
-          const match = salary.match(/\$(\d+)k/);
-          return match ? parseInt(match[1]) : 0;
-        };
-        return getSalaryValue(b.salary) - getSalaryValue(a.salary);
-      default:
-        return 0;
+  const handleApply = async (job) => {
+    if (appliedJobs.has(job.id) || applyingJobId === job.id) return;
+    setApplyingJobId(job.id);
+    try {
+      await apiApplyToJob(job.id);
+      setAppliedJobs((prev) => new Set(prev).add(job.id));
+      toast.success(`Successfully applied to ${job.title}!`);
+    } catch (err) {
+      toast.error(err.message || "Failed to apply for role.");
+    } finally {
+      setApplyingJobId(null);
     }
-  });
+  };
+
+  const filteredJobs = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = savedJobs.filter(
+      (job) =>
+        !q ||
+        (job.title || "").toLowerCase().includes(q) ||
+        (job.company || "").toLowerCase().includes(q) ||
+        (job.location || "").toLowerCase().includes(q)
+    );
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "salary") {
+        return (
+          Number(b.salaryMax ?? b.salaryMin ?? 0) -
+          Number(a.salaryMax ?? a.salaryMin ?? 0)
+        );
+      }
+      if (sortBy === "title") {
+        return (a.title || "").localeCompare(b.title || "");
+      }
+      return (
+        new Date(b.createdAt || 0).getTime() -
+        new Date(a.createdAt || 0).getTime()
+      );
+    });
+  }, [savedJobs, searchTerm, sortBy]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Saved Jobs</h1>
-          <p className="text-gray-600">Jobs you've bookmarked for later</p>
-        </div>
-        <div className="text-sm text-gray-500">
-          {savedJobs.length} saved jobs
-        </div>
-      </div>
+    <div className="min-h-full bg-[#FAF8F5] flex-1">
+      <PageHeader
+        title="Saved Roles"
+        subtitle="Bookmarked opportunities ready when you are."
+        showSearch={true}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search saved roles..."
+        showViewToggle={false}
+      >
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort saved jobs"
+          className="px-3.5 py-2 text-xs font-medium border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-700 cursor-pointer shadow-sm"
+        >
+          <option value="newest">Newest first</option>
+          <option value="salary">Highest salary</option>
+          <option value="title">Title A–Z</option>
+        </select>
+      </PageHeader>
 
-      {/* Controls */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <Filter className="h-5 w-5 text-gray-400" />
-              <span className="text-sm font-medium text-gray-700">Sort by:</span>
-            </div>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="match">Best Match</option>
-              <option value="salary">Highest Salary</option>
-            </select>
+      <div className="p-8 max-w-7xl mx-auto space-y-5">
+        {loading ? (
+          <div className="space-y-4">
+            {[1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm animate-pulse h-36"
+              />
+            ))}
           </div>
-          <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-            Clear All Saved Jobs
-          </button>
-        </div>
-      </div>
-
-      {/* Saved Jobs List */}
-      {sortedJobs.length > 0 ? (
-        <div className="space-y-4">
-          {sortedJobs.map((job) => (
-            <div key={job.id} className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg hover:border-blue-200 transition-all">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-start space-x-4">
-                  <img
-                    src={job.logo}
-                    alt={job.company}
-                    className="w-16 h-16 rounded-lg object-cover"
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900 hover:text-blue-600 cursor-pointer">
+        ) : filteredJobs.length > 0 ? (
+          <div className="space-y-4">
+            {filteredJobs.map((job) => {
+              const isApplied = appliedJobs.has(job.id);
+              const isApplying = applyingJobId === job.id;
+              return (
+                <article
+                  key={job.id}
+                  className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <div>
+                      <h3
+                        onClick={() => setSelectedJob(job)}
+                        className="text-lg sm:text-xl font-serif font-normal text-stone-900 hover:text-indigo-700 cursor-pointer transition-colors"
+                      >
                         {job.title}
                       </h3>
-                      {job.urgent && (
-                        <span className="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">
-                          Urgent
-                        </span>
-                      )}
-                      <div className="flex items-center bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                        <Star className="h-3 w-3 mr-1" />
-                        {job.match} match
-                      </div>
+                      <p className="text-xs font-semibold text-indigo-600 mt-0.5">
+                        {job.company || "Company Confidential"}
+                      </p>
                     </div>
-                    <p className="text-gray-600 font-medium mb-2">{job.company}</p>
-                    <div className="flex items-center text-sm text-gray-600 space-x-4 mb-3">
-                      <div className="flex items-center">
-                        <MapPin className="h-4 w-4 mr-1" />
-                        {job.location}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="h-4 w-4 mr-1" />
-                        {job.type}
-                      </div>
-                      <div className="flex items-center">
-                        <DollarSign className="h-4 w-4 mr-1" />
-                        {job.salary}
-                      </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveJob(job.id)}
+                      className="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"
+                      aria-label={`Remove ${job.title}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-stone-500 mb-3">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                      {job.location || "Flexible"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-stone-400" />
+                      {job.createdAt
+                        ? new Date(job.createdAt).toLocaleDateString()
+                        : "Recently"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-4 border-t border-stone-100 flex-wrap gap-3">
+                    <div className="text-base font-serif text-stone-900">
+                      {formatSalary(job)}
                     </div>
-                    <p className="text-gray-700 mb-4">{job.description}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {job.tags.map((tag, index) => (
-                        <span
-                          key={index}
-                          className="px-3 py-1 bg-blue-50 text-blue-600 text-sm font-medium rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedJob(job)}
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+                      >
+                        <Eye className="w-3.5 h-3.5 text-stone-400" />
+                        View Role
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApply(job)}
+                        disabled={isApplied || isApplying}
+                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm ${
+                          isApplied
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default shadow-none"
+                            : "bg-stone-900 hover:bg-indigo-700 text-white"
+                        }`}
+                      >
+                        {isApplied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            Applied
+                          </>
+                        ) : isApplying ? (
+                          "Applying..."
+                        ) : (
+                          "Apply Now"
+                        )}
+                      </button>
                     </div>
                   </div>
-                </div>
-                <button
-                  onClick={() => handleRemoveJob(job.id)}
-                  className="text-gray-400 hover:text-red-600 transition-colors p-2"
-                  title="Remove from saved jobs"
-                >
-                  <Trash2 className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                <span className="text-sm text-gray-500">
-                  Saved on {new Date(job.savedDate).toLocaleDateString()}
-                </span>
-                <div className="flex space-x-3">
-                  <button className="flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    View Details
-                  </button>
-                  <button className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
-                    Apply Now
-                  </button>
-                </div>
-              </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-14 bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-4">
+              <Bookmark className="w-5 h-5 text-stone-400" />
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <Bookmark className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No saved jobs yet</h3>
-          <p className="text-gray-600 mb-6">
-            Start saving jobs you're interested in to keep track of opportunities.
-          </p>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
-            Browse Jobs
-          </button>
-        </div>
+            <h3 className="text-xl font-serif font-normal text-stone-900 mb-1.5">
+              No saved roles yet
+            </h3>
+            <p className="text-xs text-stone-500 max-w-md mx-auto">
+              Bookmark roles from the Jobs page to revisit and apply anytime.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {selectedJob && (
+        <JobDetailsModal
+          job={selectedJob}
+          onClose={() => setSelectedJob(null)}
+          onApply={handleApply}
+          isApplied={appliedJobs.has(selectedJob.id)}
+          isApplying={applyingJobId === selectedJob.id}
+        />
       )}
     </div>
   );

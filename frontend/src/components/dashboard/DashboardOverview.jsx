@@ -1,319 +1,600 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  TrendingUp, 
-  FileText, 
-  Bookmark, 
-  Eye, 
+import React, { useState, useEffect } from "react";
+import {
+  FileText,
+  Bookmark,
   Calendar,
+  Briefcase,
   MapPin,
   Clock,
-  DollarSign,
-  Star,
+  Check,
   ArrowRight,
   User,
-  Briefcase,
-  Building,
-  ChevronRight,
-  BookmarkPlus,
-  Send,
-  CheckCircle,
+  Sliders,
   Search,
-  Edit2
-} from 'lucide-react';
+} from "lucide-react";
+import { toast } from "react-toastify";
 import PageHeader from "../shared/PageHeader";
-import { getMyApplications, getSavedJobs } from '../../api/applications';
-import { BentoGrid, BentoGridItem } from '../ui/bento-grid';
+import StatsCard from "./StatsCard";
+import JobDetailsModal from "./JobDetailsModal";
+import { getAllJobs } from "../../api/jobs";
+import {
+  applyToJob as apiApplyToJob,
+  getMyApplications,
+  getSavedJobs,
+} from "../../api/applications";
 
-const DashboardOverview = () => {
-  const [user, setUser] = useState({
-    name: "User",
-    email: "",
-    userType: ""
-  });
+const STATUS_STYLES = {
+  APPLIED: {
+    label: "Applied",
+    cls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  },
+  REVIEW: {
+    label: "Under Review",
+    cls: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  INTERVIEW: {
+    label: "Interview",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  OFFER: {
+    label: "Offer",
+    cls: "bg-purple-50 text-purple-700 border-purple-200",
+  },
+  REJECTED: {
+    label: "Not Selected",
+    cls: "bg-rose-50 text-rose-700 border-rose-200",
+  },
+  WITHDRAWN: {
+    label: "Withdrawn",
+    cls: "bg-stone-100 text-stone-600 border-stone-200",
+  },
+};
+
+const JOB_TYPE_LABELS = {
+  FULL_TIME: "Full-time",
+  PART_TIME: "Part-time",
+  CONTRACT: "Contract",
+  REMOTE: "Remote",
+  FREELANCE: "Freelance",
+  INTERNSHIP: "Internship",
+};
+
+const formatSalary = (job) => {
+  if (job.salaryMin != null && job.salaryMax != null) {
+    return `$${Number(job.salaryMin).toLocaleString()} – $${Number(job.salaryMax).toLocaleString()}`;
+  }
+  if (job.salaryMin != null) {
+    return `From $${Number(job.salaryMin).toLocaleString()}`;
+  }
+  if (job.salaryMax != null) {
+    return `Up to $${Number(job.salaryMax).toLocaleString()}`;
+  }
+  return "Competitive compensation";
+};
+
+const getCompanyInitial = (name) => {
+  if (!name || typeof name !== "string") return "J";
+  return name.trim().charAt(0).toUpperCase() || "J";
+};
+
+const DashboardOverview = ({ onNavigate }) => {
+  const [user, setUser] = useState({ name: "there" });
+  const [loading, setLoading] = useState(true);
+  const [recentApplications, setRecentApplications] = useState([]);
+  const [recommendedJobs, setRecommendedJobs] = useState([]);
+  const [appliedJobIds, setAppliedJobIds] = useState(new Set());
+  const [applyingJobId, setApplyingJobId] = useState(null);
+  const [selectedJob, setSelectedJob] = useState(null);
 
   const [statsData, setStatsData] = useState({
     applicationsSent: 0,
-    profileViews: 0, // Profile views might be mocked for now if there is no backend support
     savedJobs: 0,
-    interviews: 0
+    interviews: 0,
+    openRoles: 0,
   });
-
-  const stats = [
-    { label: 'Applications Sent', value: statsData.applicationsSent, change: '', icon: FileText, color: 'bg-spenceSecondary' },
-    { label: 'Profile Views', value: statsData.profileViews, change: '', icon: Eye, color: 'bg-cyan-500' },
-    { label: 'Saved Jobs', value: statsData.savedJobs, change: '', icon: Bookmark, color: 'bg-amber-500' },
-    { label: 'Interviews', value: statsData.interviews, change: '', icon: Calendar, color: 'bg-[#ff7b5f]' },
-  ];
 
   useEffect(() => {
     const fetchUserProfile = async () => {
       try {
-        const token = localStorage.getItem('token');
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) {
-          headers['Authorization'] = `Bearer ${token}`;
-        }
+        const token = localStorage.getItem("token");
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
 
-        const response = await fetch('/api/users/profile', {
-          credentials: "include", headers
+        const response = await fetch("/api/users/profile", {
+          credentials: "include",
+          headers,
         });
 
         if (response.ok) {
           const userData = await response.json();
-          setUser({
-            name: `${userData.firstName} ${userData.lastName}`,
-            email: userData.email,
-            userType: userData.userType === 'EMPLOYER' ? 'Employer' : 'Job Seeker'
-          });
-          return;
+          const fullName = `${userData.firstName || ""} ${userData.lastName || ""}`.trim();
+          if (fullName) {
+            setUser({ name: fullName });
+            return;
+          }
         }
-      } catch (error) {
-        console.error('Error fetching user profile:', error);
+      } catch (err) {
+        console.error("Error fetching user profile:", err);
       }
 
-      // Fallback to localStorage if API fails
       const storedUser = localStorage.getItem("user");
       if (storedUser) {
-        const parsed = JSON.parse(storedUser);
-        setUser({
-          name: parsed.fullName || `${parsed.firstName || ''} ${parsed.lastName || ''}`.trim() || "User",
-          email: parsed.email || "",
-          userType: parsed.userType || "Job Seeker"
-        });
+        try {
+          const parsed = JSON.parse(storedUser);
+          const name =
+            parsed.fullName ||
+            `${parsed.firstName || ""} ${parsed.lastName || ""}`.trim();
+          if (name) setUser({ name });
+        } catch {
+          // Ignore malformed localStorage
+        }
       }
     };
 
-    const fetchDashboardStats = async () => {
+    const loadOverviewData = async () => {
+      setLoading(true);
       try {
-        // Fetch total applications
-        const appsRes = await getMyApplications();
-        const totalApps = appsRes.totalElements || appsRes.content?.length || 0;
+        const [appsRes, savedRes, jobsRes] = await Promise.allSettled([
+          getMyApplications(),
+          getSavedJobs(),
+          getAllJobs(0, 6),
+        ]);
 
-        // Fetch interviews
-        const interviewsRes = await getMyApplications('INTERVIEW');
-        const totalInterviews = interviewsRes.totalElements || interviewsRes.content?.length || 0;
+        const appsList =
+          appsRes.status === "fulfilled" ? appsRes.value.content || [] : [];
+        const totalApps =
+          appsRes.status === "fulfilled"
+            ? appsRes.value.totalElements ?? appsList.length
+            : 0;
 
-        // Fetch saved jobs
-        const savedRes = await getSavedJobs();
-        const totalSaved = savedRes.totalElements || savedRes.content?.length || 0;
+        const interviewsCount = appsList.filter(
+          (app) => (app.status || "").toUpperCase() === "INTERVIEW"
+        ).length;
 
+        const savedCount =
+          savedRes.status === "fulfilled"
+            ? savedRes.value.totalElements ??
+              (savedRes.value.content || []).length
+            : 0;
+
+        const jobsList =
+          jobsRes.status === "fulfilled" ? jobsRes.value.content || [] : [];
+        const openRolesCount =
+          jobsRes.status === "fulfilled"
+            ? jobsRes.value.totalElements ?? jobsList.length
+            : 0;
+
+        setAppliedJobIds(new Set(appsList.map((a) => a.jobId)));
+        setRecentApplications(appsList.slice(0, 4));
+        setRecommendedJobs(jobsList.slice(0, 3));
         setStatsData({
           applicationsSent: totalApps,
-          profileViews: Math.floor(Math.random() * 50) + 10, // Mocked profile views
-          savedJobs: totalSaved,
-          interviews: totalInterviews
+          savedJobs: savedCount,
+          interviews: interviewsCount,
+          openRoles: openRolesCount,
         });
-
       } catch (err) {
-        console.error("Failed to load dashboard stats", err);
+        console.error("Failed to load overview metrics:", err);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchUserProfile();
-    fetchDashboardStats();
+    loadOverviewData();
   }, []);
 
-  const recentApplications = [
-    {
-      id: 1,
-      title: 'Senior Frontend Developer',
-      company: 'TechCorp Inc.',
-      status: 'Interview Scheduled',
-      statusColor: 'border border-emerald-500/30 text-emerald-400 bg-emerald-500/5',
-      appliedDate: '2 days ago',
-      logo: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&fit=crop'
-    },
-    {
-      id: 2,
-      title: 'Product Manager',
-      company: 'InnovateLab',
-      status: 'Under Review',
-      statusColor: 'border border-amber-500/30 text-amber-400 bg-amber-500/5',
-      appliedDate: '5 days ago',
-      logo: 'https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&fit=crop'
-    },
-    {
-      id: 3,
-      title: 'UX Designer',
-      company: 'DesignStudio',
-      status: 'Application Sent',
-      statusColor: 'border border-spenceSecondary/30 text-spenceSecondary bg-spenceSecondary/5',
-      appliedDate: '1 week ago',
-      logo: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&fit=crop'
+  const handleApply = async (job) => {
+    if (appliedJobIds.has(job.id) || applyingJobId === job.id) return;
+    setApplyingJobId(job.id);
+    try {
+      await apiApplyToJob(job.id);
+      setAppliedJobIds((prev) => new Set(prev).add(job.id));
+      setStatsData((prev) => ({
+        ...prev,
+        applicationsSent: prev.applicationsSent + 1,
+      }));
+      toast.success(`Successfully applied to ${job.title}!`);
+    } catch (err) {
+      if (err.message?.toLowerCase().includes("already applied")) {
+        setAppliedJobIds((prev) => new Set(prev).add(job.id));
+        toast.info("You have already applied for this job.");
+      } else {
+        toast.error(err.message || "Failed to apply for job.");
+      }
+    } finally {
+      setApplyingJobId(null);
     }
+  };
+
+  const stats = [
+    {
+      title: "Applications Sent",
+      value: statsData.applicationsSent,
+      change: "",
+      icon: FileText,
+      color: "blue",
+    },
+    {
+      title: "Saved Roles",
+      value: statsData.savedJobs,
+      change: "",
+      icon: Bookmark,
+      color: "purple",
+    },
+    {
+      title: "Interviews",
+      value: statsData.interviews,
+      change: "",
+      icon: Calendar,
+      color: "emerald",
+    },
+    {
+      title: "Open Roles",
+      value: statsData.openRoles,
+      change: "",
+      icon: Briefcase,
+      color: "orange",
+    },
   ];
 
-  const recommendedJobs = [
-    {
-      id: 1,
-      title: 'React Developer',
-      company: 'StartupXYZ',
-      location: 'San Francisco, CA',
-      type: 'Full-time',
-      salary: '$100k - $130k',
-      match: '95%',
-      posted: '1 day ago'
-    },
-    {
-      id: 2,
-      title: 'Frontend Engineer',
-      company: 'TechGiant',
-      location: 'New York, NY',
-      type: 'Remote',
-      salary: '$120k - $150k',
-      match: '92%',
-      posted: '3 days ago'
-    }
-  ];
+  const firstName = user.name.split(" ")[0] || "there";
 
   return (
-    <div className="space-y-8 pt-6 px-6 pb-6">
-      <div className="-mx-6 -mt-6 mb-6">
-        <PageHeader 
-          title={`Welcome back, ${user.name}! 👋`}
-          subtitle="Here's what's happening with your job search today."
-          buttonText="Search Jobs"
-          onButtonClick={() => {}}
-          showSearch={false}
-          showViewToggle={false}
-        />
-      </div>
+    <div className="min-h-full bg-[#FAF8F5] flex-1">
+      <PageHeader
+        title={`Welcome back, ${firstName}`}
+        subtitle="Track your active applications, interviews, and curated roles in one calm workspace."
+        buttonText="Explore Open Roles"
+        buttonIcon={<Search className="w-4 h-4" />}
+        onButtonClick={() => onNavigate?.("jobs")}
+        showSearch={false}
+        showViewToggle={false}
+      />
 
-      {/* Stats Grid */}
-      <BentoGrid className="mb-8">
-        {stats.map((stat, index) => {
-          const IconComponent = stat.icon;
-          return (
-            <BentoGridItem
-              key={index}
-              title={stat.label}
-              value={stat.value}
-              change={stat.change}
-              colorClass={stat.color}
-              icon={<IconComponent className="h-6 w-6 text-white" />}
-            />
-          );
-        })}
-      </BentoGrid>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Applications */}
-        <div className="bg-spenceCard rounded-2xl border border-[#1e3d4c] shadow-sm hover:shadow-md transition-shadow">
-          <div className="p-6 border-b border-[#183947]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold font-serif text-white">Recent Applications</h2>
-              <button className="text-spenceSecondary hover:text-[#e04523] text-sm font-medium flex items-center">
-                View All
-                <ArrowRight className="h-4 w-4 ml-1" />
-              </button>
-            </div>
-          </div>
-          <div className="p-6 space-y-4">
-            {recentApplications.map((app) => (
-              <div key={app.id} className="flex items-center space-x-4 p-4 rounded-xl hover:bg-[#193644] transition-all border border-transparent hover:border-[#1e3d4c]">
-                <img
-                  src={app.logo}
-                  alt={app.company}
-                  className="w-12 h-12 rounded-xl object-cover shadow-sm border border-[#1e3d4c]"
-                />
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-white truncate">{app.title}</h3>
-                  <p className="text-sm text-slate-400">{app.company}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{app.appliedDate}</p>
-                </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold tracking-wide ${app.statusColor}`}>
-                  {app.status}
-                </span>
-              </div>
-            ))}
-          </div>
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          {stats.map((stat, idx) => (
+            <StatsCard key={idx} {...stat} />
+          ))}
         </div>
 
-        {/* Recommended Jobs */}
-        <div className="bg-spenceCard rounded-2xl border border-[#1e3d4c] shadow-sm hover:shadow-md transition-shadow">
-          <div className="p-6 border-b border-[#183947]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold font-serif text-white">Recommended for You</h2>
-              <button className="text-spenceSecondary hover:text-[#e04523] text-sm font-medium flex items-center">
-                View All
-                <ArrowRight className="h-4 w-4 ml-1" />
+        {/* Main Content Columns */}
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
+          {/* Recent Applications */}
+          <section className="xl:col-span-2 bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-serif font-normal text-stone-900">
+                  Recent Applications
+                </h2>
+                <p className="text-xs text-stone-500 font-sans mt-0.5">
+                  Latest role submissions and status updates
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate?.("applications")}
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
+              >
+                View all →
               </button>
             </div>
-          </div>
-          <div className="p-6 space-y-4">
-            {recommendedJobs.map((job) => (
-              <div key={job.id} className="p-5 rounded-xl border border-[#1e3d4c] hover:border-spenceSecondary/30 hover:shadow-lg hover:shadow-spenceSecondary/5 transition-all bg-spencePrimary/30">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold font-serif text-white">{job.title}</h3>
-                    <p className="text-sm text-slate-400">{job.company}</p>
+
+            <div className="p-5 space-y-3 flex-1">
+              {loading ? (
+                [1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60 animate-pulse flex items-center gap-3"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-stone-200/80 shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-stone-200/80 rounded w-3/4" />
+                      <div className="h-3 bg-stone-100 rounded w-1/2" />
+                    </div>
                   </div>
-                  <div className="flex items-center bg-spenceSecondary/10 text-spenceSecondary px-2.5 py-1 rounded-full text-xs font-semibold border border-spenceSecondary/30">
-                    <Star className="h-3 w-3 mr-1" />
-                    {job.match} match
+                ))
+              ) : recentApplications.length > 0 ? (
+                recentApplications.map((app) => {
+                  const statusKey = (app.status || "APPLIED").toUpperCase();
+                  const statusMeta = STATUS_STYLES[statusKey] || {
+                    label: statusKey,
+                    cls: "bg-stone-100 text-stone-600 border-stone-200",
+                  };
+                  return (
+                    <div
+                      key={app.id}
+                      onClick={() => onNavigate?.("applications")}
+                      className="flex items-center gap-3.5 p-3.5 rounded-xl bg-[#FAF8F5]/70 hover:bg-[#FAF8F5] border border-stone-200/60 hover:border-stone-300/80 cursor-pointer transition-all"
+                    >
+                      {app.companyLogo ? (
+                        <img
+                          src={app.companyLogo}
+                          alt={app.company || "Company"}
+                          className="w-10 h-10 rounded-xl object-cover border border-stone-200/80 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-white border border-stone-200/80 flex items-center justify-center font-serif text-base text-stone-700 shrink-0">
+                          {getCompanyInitial(app.company)}
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-serif text-base text-stone-900 truncate leading-snug">
+                          {app.jobTitle || "Untitled Role"}
+                        </p>
+                        <p className="text-xs text-stone-500 truncate">
+                          <span className="font-semibold text-indigo-600">
+                            {app.company || "Company"}
+                          </span>
+                          {" · "}
+                          {app.appliedAt
+                            ? new Date(app.appliedAt).toLocaleDateString()
+                            : "Recently"}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border shrink-0 ${statusMeta.cls}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-center py-10 px-4">
+                  <div className="w-11 h-11 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-3">
+                    <FileText className="w-5 h-5 text-stone-400" />
                   </div>
-                </div>
-                <div className="flex items-center text-sm text-slate-300 space-x-4 mb-4">
-                  <div className="flex items-center">
-                    <MapPin className="h-4 w-4 mr-1.5 text-slate-500" />
-                    {job.location}
-                  </div>
-                  <div className="flex items-center">
-                    <Clock className="h-4 w-4 mr-1.5 text-slate-500" />
-                    {job.type}
-                  </div>
-                  <div className="flex items-center">
-                    <DollarSign className="h-4 w-4 mr-1.5 text-slate-500" />
-                    {job.salary}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between mt-2 pt-4 border-t border-[#183947]">
-                  <span className="text-xs font-medium text-slate-500">{job.posted}</span>
-                  <button className="bg-spenceSecondary hover:bg-[#e04523] text-white px-5 py-2 rounded-full text-sm font-medium transition-all shadow-sm hover:shadow-spenceSecondary/25">
-                    Apply Now
+                  <p className="font-serif text-lg text-stone-900 mb-1">
+                    No applications yet
+                  </p>
+                  <p className="text-xs text-stone-500 mb-4">
+                    Explore open roles and submit your first application.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate?.("jobs")}
+                    className="px-4 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                  >
+                    Browse Open Roles
                   </button>
                 </div>
+              )}
+            </div>
+          </section>
+
+          {/* Recommended Open Roles */}
+          <section className="xl:col-span-3 bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-serif font-normal text-stone-900">
+                  Recommended Open Roles
+                </h2>
+                <p className="text-xs text-stone-500 font-sans mt-0.5">
+                  Verified opportunities currently accepting applications
+                </p>
               </div>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={() => onNavigate?.("jobs")}
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
+              >
+                Explore all →
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3.5 flex-1">
+              {loading ? (
+                [1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-xl bg-[#FAF8F5] border border-stone-200/60 animate-pulse space-y-3"
+                  >
+                    <div className="h-5 bg-stone-200/80 rounded w-1/2" />
+                    <div className="h-3 bg-stone-100 rounded w-2/3" />
+                  </div>
+                ))
+              ) : recommendedJobs.length > 0 ? (
+                recommendedJobs.map((job) => {
+                  const isApplied = appliedJobIds.has(job.id);
+                  const isApplying = applyingJobId === job.id;
+
+                  return (
+                    <div
+                      key={job.id}
+                      className="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group/role"
+                    >
+                      <div className="flex items-start justify-between gap-4 mb-2.5">
+                        <div className="flex items-start gap-3 min-w-0">
+                          {job.companyLogo ? (
+                            <img
+                              src={job.companyLogo}
+                              alt={job.company || "Company"}
+                              className="w-10 h-10 rounded-xl object-cover border border-stone-200/80 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200/80 flex items-center justify-center font-serif text-base text-stone-700 shrink-0">
+                              {getCompanyInitial(job.company)}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <h3
+                              onClick={() => setSelectedJob(job)}
+                              className="text-base sm:text-lg font-serif font-normal text-stone-900 group-hover/role:text-indigo-700 cursor-pointer transition-colors truncate"
+                            >
+                              {job.title}
+                            </h3>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-semibold text-indigo-600">
+                                {job.company || "Company Confidential"}
+                              </span>
+                              {job.jobType && (
+                                <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-stone-100 text-stone-600 border border-stone-200/80">
+                                  {JOB_TYPE_LABELS[job.jobType] || job.jobType}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-sm font-serif text-stone-900 shrink-0 hidden sm:block">
+                          {formatSalary(job)}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-stone-100 flex-wrap">
+                        <div className="flex items-center gap-4 text-xs text-stone-500">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                            {job.location || "Flexible"}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-stone-400" />
+                            {job.createdAt
+                              ? new Date(job.createdAt).toLocaleDateString()
+                              : "Recently"}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedJob(job)}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 transition-colors"
+                          >
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleApply(job)}
+                            disabled={isApplied || isApplying}
+                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm ${
+                              isApplied
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default shadow-none"
+                                : isApplying
+                                  ? "bg-stone-700 text-white opacity-75 cursor-wait"
+                                  : "bg-stone-900 hover:bg-indigo-700 text-white"
+                            }`}
+                          >
+                            {isApplied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                Applied
+                              </>
+                            ) : isApplying ? (
+                              "Applying..."
+                            ) : (
+                              "Apply Now"
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-center py-10 px-4">
+                  <p className="font-serif text-lg text-stone-900 mb-1">
+                    No open roles right now
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Check back soon for new listings from verified employers.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
+
+        {/* Quick Actions */}
+        <section className="space-y-4">
+          <div className="space-y-0.5">
+            <h2 className="text-xl font-serif font-normal text-stone-900">
+              Quick Actions
+            </h2>
+            <p className="text-xs text-stone-500 font-sans">
+              Keep your profile and search preferences sharp
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <button
+              type="button"
+              onClick={() => onNavigate?.("profile")}
+              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                  <User className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                    Update Profile & Resume
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Keep skills, experience, and CV current
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate?.("interviews")}
+              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                  <Calendar className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                    Upcoming Interviews
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Review scheduled dates and notes
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate?.("settings")}
+              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+                  <Sliders className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                    Search Preferences
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Manage alerts, privacy, and account
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
+          </div>
+        </section>
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-spenceCard rounded-2xl border border-[#1e3d4c] p-6 shadow-sm hover:shadow-md transition-shadow">
-        <h2 className="text-xl font-bold font-serif text-white mb-6">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <button className="flex items-center p-4 rounded-xl border border-[#1e3d4c] hover:border-spenceSecondary/30 hover:bg-[#193644] transition-all group shadow-sm hover:shadow-md">
-            <div className="bg-spenceSecondary/10 p-3 rounded-xl mr-4 group-hover:bg-spenceSecondary/20 transition-colors">
-              <FileText className="h-6 w-6 text-spenceSecondary" />
-            </div>
-            <div className="text-left">
-              <h3 className="font-semibold text-white">Update Resume</h3>
-              <p className="text-sm text-slate-400 mt-0.5">Keep your profile current</p>
-            </div>
-          </button>
-          
-          <button className="flex items-center p-4 rounded-xl border border-[#1e3d4c] hover:border-spenceSecondary/30 hover:bg-[#193644] transition-all group shadow-sm hover:shadow-md">
-            <div className="bg-spenceSecondary/10 p-3 rounded-xl mr-4 group-hover:bg-spenceSecondary/20 transition-colors">
-              <TrendingUp className="h-6 w-6 text-spenceSecondary" />
-            </div>
-            <div className="text-left">
-              <h3 className="font-semibold text-white">Skill Assessment</h3>
-              <p className="text-sm text-slate-400 mt-0.5">Showcase your abilities</p>
-            </div>
-          </button>
-          
-          <button className="flex items-center p-4 rounded-xl border border-[#1e3d4c] hover:border-spenceSecondary/30 hover:bg-[#193644] transition-all group shadow-sm hover:shadow-md">
-            <div className="bg-spenceSecondary/10 p-3 rounded-xl mr-4 group-hover:bg-spenceSecondary/20 transition-colors">
-              <Calendar className="h-6 w-6 text-spenceSecondary" />
-            </div>
-            <div className="text-left">
-              <h3 className="font-semibold text-white">Schedule Interview</h3>
-              <p className="text-sm text-slate-400 mt-0.5">Manage your calendar</p>
-            </div>
-          </button>
-        </div>
-      </div>
+      {selectedJob && (
+        <JobDetailsModal
+          job={selectedJob}
+          onClose={() => setSelectedJob(null)}
+          onApply={handleApply}
+          isApplied={appliedJobIds.has(selectedJob.id)}
+          isApplying={applyingJobId === selectedJob.id}
+        />
+      )}
     </div>
   );
 };

@@ -41,6 +41,14 @@ const App = () => {
             
             {/* --- Protected Routes (Role-Based) --- */}
             <Route
+              path="/dashboard/admin/*"
+              element={
+                <RequireRole allowedRoles={['ADMIN']}>
+                  <DashboardLayout />
+                </RequireRole>
+              }
+            />
+            <Route
               path="/dashboard/employer/*"
               element={
                 <RequireRole allowedRoles={['EMPLOYER', 'ADMIN']}>

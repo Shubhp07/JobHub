@@ -74,3 +74,29 @@ export const getSavedJobs = async () => {
   if (!response.ok) throw new Error('Failed to fetch saved jobs');
   return await response.json();
 };
+
+export const saveJob = async (jobId) => {
+  const response = await fetch(`${API_BASE_URL}/api/saved-jobs/${jobId}`, {
+    method: 'POST',
+    credentials: "include",
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || 'Failed to save job');
+  }
+  return await response.text();
+};
+
+export const removeSavedJob = async (jobId) => {
+  const response = await fetch(`${API_BASE_URL}/api/saved-jobs/${jobId}`, {
+    method: 'DELETE',
+    credentials: "include",
+    headers: getAuthHeaders()
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || 'Failed to remove saved job');
+  }
+  return await response.text();
+};

@@ -13,13 +13,20 @@ import {
 } from "lucide-react";
 import SharedSidebar from "../shared/Sidebar";
 
-const Sidebar = ({ isEmployer, activeTab, setActiveTab, onPostJob, sidebarOpen = true, setSidebarOpen }) => {
+const Sidebar = ({ isAdmin = false, isEmployer, activeTab, setActiveTab, onPostJob, sidebarOpen = true, setSidebarOpen }) => {
+  const adminMenuItems = [
+    { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+    { id: "jobs", label: "All Jobs", icon: Briefcase },
+    { id: "users", label: "All Users", icon: Users },
+    { id: "settings", label: "Settings", icon: Settings },
+  ];
+
   const jobSeekerMenuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "jobs", label: "Jobs", icon: Briefcase },
-    { id: "applications", label: "Applications", icon: Users, badge: "12", badgeColor: "bg-green-600" },
+    { id: "applications", label: "Applications", icon: Users },
     { id: "interviews", label: "Interviews", icon: Calendar },
-    { id: "messages", label: "Messages", icon: MessageSquare, badge: "3", badgeColor: "bg-blue-600" },
+    { id: "messages", label: "Messages", icon: MessageSquare },
     { id: "settings", label: "Settings", icon: Settings },
     { id: "profile", label: "Profile", icon: User },
   ];
@@ -36,7 +43,11 @@ const Sidebar = ({ isEmployer, activeTab, setActiveTab, onPostJob, sidebarOpen =
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
-  const menuItems = isEmployer ? employerMenuItems : jobSeekerMenuItems;
+  const menuItems = isAdmin
+    ? adminMenuItems
+    : isEmployer
+      ? employerMenuItems
+      : jobSeekerMenuItems;
 
   return (
     <SharedSidebar

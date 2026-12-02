@@ -28,15 +28,18 @@ export async function createJob(jobData) {
 }
 
 // Get all jobs (for job seekers - PUBLIC)
-export async function getAllJobs(page = 0, size = 5) {
+export async function getAllJobs(page = 0, size = 20) {
   const token = localStorage.getItem("token");
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   const response = await fetch(
     `${API_BASE_URL}/api/jobs?page=${page}&size=${size}`,
     {
-      credentials: "include", headers: {
-        Authorization: `Bearer ${token}`, 
-      },
+      credentials: "include",
+      headers,
     }
   );
 

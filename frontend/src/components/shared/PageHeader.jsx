@@ -6,6 +6,7 @@ const PageHeader = ({
   title,
   subtitle,
   buttonText,
+  buttonIcon,
   onButtonClick,
   showSearch = true,
   searchTerm,
@@ -14,10 +15,11 @@ const PageHeader = ({
   viewMode,
   onViewModeChange,
   searchPlaceholder = "Search...",
+  children,
 }) => {
   return (
     <div className="bg-transparent pt-6 pb-6 px-8 border-b border-stone-200/80">
-      <div className="w-full">
+      <div className="w-full max-w-7xl mx-auto">
         {/* Top Row: Title and Button */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
@@ -36,31 +38,38 @@ const PageHeader = ({
                 onClick={onButtonClick}
                 className="flex items-center gap-2 bg-stone-900 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
               >
-                <span className="text-base leading-none font-normal">+</span>
+                {buttonIcon !== undefined ? (
+                  buttonIcon
+                ) : (
+                  <span className="text-base leading-none font-normal">+</span>
+                )}
                 {buttonText}
               </button>
             </div>
           )}
         </div>
 
-        {/* Bottom Row: Search and View Toggle */}
-        {(showSearch || showViewToggle) && (
-          <div className="flex justify-end items-center gap-3 mt-4">
-            {showSearch && (
-              <div className="relative w-64">
-                <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-stone-400" />
-                <input
-                  type="text"
-                  placeholder={searchPlaceholder}
-                  value={searchTerm}
-                  onChange={(e) => onSearchChange?.(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-xs border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-900 placeholder-stone-400 shadow-sm transition-all"
-                />
-              </div>
-            )}
+        {/* Bottom Row: Search, Filters, and View Toggle */}
+        {(showSearch || showViewToggle || children) && (
+          <div className={`flex flex-wrap items-center gap-2.5 mt-4 ${children ? "justify-between" : "justify-end"}`}>
+            <div className={`flex flex-wrap items-center gap-2.5 ${children ? "flex-1" : ""}`}>
+              {showSearch && (
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-stone-400" />
+                  <input
+                    type="text"
+                    placeholder={searchPlaceholder}
+                    value={searchTerm}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 text-xs border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-900 placeholder-stone-400 shadow-sm transition-all"
+                  />
+                </div>
+              )}
+              {children}
+            </div>
             
             {showViewToggle && (
-              <div className="flex items-center border border-stone-200 rounded-full bg-stone-100 p-0.5">
+              <div className="flex items-center border border-stone-200 rounded-full bg-stone-100 p-0.5 shrink-0">
                 <button
                   onClick={() => onViewModeChange?.("grid")}
                   className={`p-1.5 rounded-full transition-all ${

@@ -6,7 +6,9 @@ import PageHeader from "../shared/PageHeader";
 import RecentActivity from "./RecentActivity";
 import JobForm from "./JobForm";
 // CORRECT: This is a default import
-import PostedJobs from "./PostedJobs"; 
+import PostedJobs from "./PostedJobs";
+import Messages from "./Messages";
+import Settings from "./Settings";
 
 
 import {
@@ -21,7 +23,7 @@ import {
 import { getMyJobs, createJob } from "../../api/jobs";
 import { getEmployerApplications } from "../../api/applications";
 
-const Dashboard = ({ activeTab }) => {
+const Dashboard = ({ activeTab, onNavigate }) => {
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -219,7 +221,11 @@ const Dashboard = ({ activeTab }) => {
                       Your latest active and posted listings
                     </p>
                   </div>
-                  <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate?.("jobs")}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                  >
                     View all jobs →
                   </button>
                 </div>
@@ -306,16 +312,38 @@ const Dashboard = ({ activeTab }) => {
     return <PostedJobs />;
   }
 
+  if (activeTab === "messages") {
+    return <Messages />;
+  }
+
+  if (activeTab === "settings") {
+    return <Settings />;
+  }
+
   // Placeholder for other tabs
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <div className="bg-white rounded-2xl border border-stone-200/80 p-12 text-center shadow-sm">
-        <h2 className="text-2xl font-serif font-normal text-stone-900 mb-2">
-          {activeTab
+    <div className="min-h-full bg-[#FAF8F5] flex-1">
+      <PageHeader
+        title={
+          activeTab
             ? activeTab.charAt(0).toUpperCase() + activeTab.slice(1)
-            : "Dashboard"}
-        </h2>
-        <p className="text-sm text-stone-500 font-sans">This section is currently under development.</p>
+            : "Dashboard"
+        }
+        subtitle="Manage your hiring workflow and workspace insights."
+        showSearch={false}
+        showViewToggle={false}
+      />
+      <div className="p-8 max-w-4xl mx-auto">
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-12 text-center shadow-sm">
+          <h2 className="text-2xl font-serif font-normal text-stone-900 mb-2">
+            {activeTab
+              ? activeTab.charAt(0).toUpperCase() + activeTab.slice(1)
+              : "Dashboard"}
+          </h2>
+          <p className="text-sm text-stone-500 font-sans">
+            This section is currently under development.
+          </p>
+        </div>
       </div>
     </div>
   );

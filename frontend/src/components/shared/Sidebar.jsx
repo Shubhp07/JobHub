@@ -3,6 +3,13 @@ import { Search, LogOut, ChevronUp, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../config';
 
+const formatUserTypeLabel = (type) => {
+  const normalized = (type || '').trim().toUpperCase();
+  if (normalized === 'ADMIN') return 'Admin';
+  if (normalized === 'EMPLOYER') return 'Employer';
+  return 'Job Seeker';
+};
+
 const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSidebarOpen, onLogoutNavigate = '/login' }) => {
   const navigate = useNavigate();
   const [user, setUser] = useState({
@@ -31,7 +38,7 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
           setUser({
             name: `${userData.firstName} ${userData.lastName}`,
             email: userData.email,
-            userType: userData.userType === 'EMPLOYER' ? 'Employer' : 'Job Seeker',
+            userType: formatUserTypeLabel(userData.userType),
             profilePicture: userData.profilePicture
           });
           return;
@@ -46,7 +53,7 @@ const Sidebar = ({ menuItems, activeTab, setActiveTab, sidebarOpen = true, setSi
         setUser({
           name: `${parsed.firstName || ''} ${parsed.lastName || ''}`.trim() || parsed.fullName || "User",
           email: parsed.email || "",
-          userType: parsed.userType === 'EMPLOYER' ? 'Employer' : 'Job Seeker',
+          userType: formatUserTypeLabel(parsed.userType),
           profilePicture: parsed.profilePicture
         });
       }

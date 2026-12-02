@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import EmployerDashboard from "../components/dashboard/EmployerDashboard";
 import JobSeekerDashboard from "../components/dashboard/DashboardOverview";
+import AdminDashboard from "../components/admin/AdminDashboard";
 import Sidebar from "../components/dashboard/Sidebar";
 import JobForm from "../components/dashboard/JobForm";
 
@@ -11,15 +12,19 @@ import Messages from '../components/dashboard/Messages';
 import Settings from '../components/dashboard/Settings';
 import JobsPage from "../components/dashboard/JobsPage";
 import { useJobContext } from '../context/JobContext';
+import { useAuth } from '../context/AuthContext';
 
 const DashboardLayout = () => {
   const { postJob } = useJobContext();
+  const { user } = useAuth();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isJobFormOpen, setIsJobFormOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  const isEmployer = location.pathname.includes("/dashboard/employer");
+  const userRole = (user?.userType || "").trim().toUpperCase();
+  const isAdmin = location.pathname.includes("/dashboard/admin") || userRole === "ADMIN";
+  const isEmployer = !isAdmin && location.pathname.includes("/dashboard/employer");
 
   const handlePostJob = () => setIsJobFormOpen(true);
 
@@ -31,31 +36,38 @@ const DashboardLayout = () => {
   };
 
   const renderDashboard = () => {
+    if (isAdmin) {
+      return <AdminDashboard activeTab={activeTab} onNavigate={setActiveTab} />;
+    }
+
     if (isEmployer) {
-      return <EmployerDashboard activeTab={activeTab} />;
+      return <EmployerDashboard activeTab={activeTab} onNavigate={setActiveTab} />;
     }
 
     switch (activeTab) {
       case "dashboard":
-        return <JobSeekerDashboard />;
+        return <JobSeekerDashboard onNavigate={setActiveTab} />;
       case "profile":
         return <Profile />;
       case "jobs":
-        return<JobsPage/>
+        return <JobsPage />;
       case "applications":
-        return <Applications />;
+        return <Applications onNavigate={setActiveTab} />;
+      case "interviews":
+        return <Applications initialFilter="interview" onNavigate={setActiveTab} />;
       case "messages":
         return <Messages />;
       case "settings":
         return <Settings />;
       default:
-        return <JobSeekerDashboard />;
+        return <JobSeekerDashboard onNavigate={setActiveTab} />;
     }
   };
 
   return (
     <div className="flex h-screen bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-indigo-100 overflow-hidden">
       <Sidebar
+        isAdmin={isAdmin}
         isEmployer={isEmployer}
         activeTab={activeTab}
         setActiveTab={setActiveTab}

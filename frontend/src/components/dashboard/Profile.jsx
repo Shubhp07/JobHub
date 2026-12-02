@@ -8,15 +8,25 @@ import {
   Trash2,
   Download,
   ExternalLink,
+  FileText,
+  Briefcase,
+  GraduationCap,
+  MapPin,
+  Mail,
+  Phone,
+  Eye,
 } from "lucide-react";
+import { toast } from "react-toastify";
+import PageHeader from "../shared/PageHeader";
+
+const INPUT_CLS =
+  "w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all";
 
 const Profile = () => {
-  // State variables
   const [resumeFile, setResumeFile] = useState(null);
   const [resumeUploading, setResumeUploading] = useState(false);
   const [resumeError, setResumeError] = useState("");
 
-  // Modal state
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [resumeLoading, setResumeLoading] = useState(false);
   const [resumeModalError, setResumeModalError] = useState(false);
@@ -36,10 +46,10 @@ const Profile = () => {
     skills: [],
     experience: [],
     education: [],
-    resumeUrl: "", // URL/path to the uploaded resume
+    resumeUrl: "",
+    profilePicture: "",
   });
 
-  // Modal functions
   const openResumeModal = () => {
     setShowResumeModal(true);
     setResumeLoading(true);
@@ -52,31 +62,27 @@ const Profile = () => {
     setResumeModalError(false);
   };
 
-  // Keyboard support for modal
   useEffect(() => {
     const handleEscKey = (event) => {
       if (event.key === "Escape" && showResumeModal) {
         closeResumeModal();
       }
     };
-
     document.addEventListener("keydown", handleEscKey);
     return () => document.removeEventListener("keydown", handleEscKey);
   }, [showResumeModal]);
 
-  // Fetch profile data on component mount
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
         const headers = { "Content-Type": "application/json" };
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
+        if (token) headers.Authorization = `Bearer ${token}`;
         setLoading(true);
 
         const res = await fetch("/api/users/profile", {
-          credentials: "include", headers,
+          credentials: "include",
+          headers,
         });
 
         if (!res.ok) throw new Error("Failed to fetch profile");
@@ -94,23 +100,23 @@ const Profile = () => {
           experience: Array.isArray(data.experience) ? data.experience : [],
           education: Array.isArray(data.education) ? data.education : [],
           resumeUrl: data.resumeUrl || "",
+          profilePicture: data.profilePicture || "",
         });
 
         if (!data.firstName || !data.lastName || !data.email || !data.title) {
           setIsEditing(true);
         }
-        setLoading(false);
       } catch (err) {
-        setLoading(false);
         setError(err.message || "Failed to load profile");
         console.error(err);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchProfile();
   }, []);
 
-  // Build the proper resume link href, prepend endpoint if needed
   const buildResumeHref = () => {
     if (!profileData?.resumeUrl) return "#";
     return profileData.resumeUrl.includes("/")
@@ -118,12 +124,10 @@ const Profile = () => {
       : `/api/resumes/${profileData.resumeUrl}`;
   };
 
-  // Handle profile input changes
   const handleInputChange = (field, value) => {
     setProfileData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Skills handlers
   const handleSkillAdd = (skill) => {
     if (skill && !profileData.skills.includes(skill)) {
       setProfileData((prev) => ({
@@ -132,6 +136,7 @@ const Profile = () => {
       }));
     }
   };
+
   const handleSkillRemove = (skill) => {
     setProfileData((prev) => ({
       ...prev,
@@ -139,13 +144,13 @@ const Profile = () => {
     }));
   };
 
-  // Experience handlers
   const handleExperienceAdd = (newExp) => {
     setProfileData((prev) => ({
       ...prev,
       experience: [...prev.experience, newExp],
     }));
   };
+
   const handleExperienceUpdate = (index, updatedExp) => {
     const updatedExperience = [...profileData.experience];
     updatedExperience[index] = updatedExp;
@@ -159,13 +164,13 @@ const Profile = () => {
     }));
   };
 
-  // Education handlers
   const handleEducationAdd = (newEdu) => {
     setProfileData((prev) => ({
       ...prev,
       education: [...prev.education, newEdu],
     }));
   };
+
   const handleEducationUpdate = (index, updatedEdu) => {
     setProfileData((prev) => {
       const updated = [...prev.education];
@@ -181,16 +186,13 @@ const Profile = () => {
     }));
   };
 
-  // Save profile (PUT request)
   const handleSave = async () => {
     try {
       setLoading(true);
       setError("");
       const token = localStorage.getItem("token");
       const headers = { "Content-Type": "application/json" };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      if (token) headers.Authorization = `Bearer ${token}`;
 
       if (!profileData.firstName.trim() || !profileData.lastName.trim()) {
         setError("First and Last name are required");
@@ -200,7 +202,8 @@ const Profile = () => {
 
       const res = await fetch("/api/users/profile", {
         method: "PUT",
-        credentials: "include", headers,
+        credentials: "include",
+        headers,
         body: JSON.stringify(profileData),
       });
 
@@ -210,15 +213,16 @@ const Profile = () => {
       }
 
       setIsEditing(false);
-      setLoading(false);
+      toast.success("Profile updated successfully.");
     } catch (err) {
-      setLoading(false);
       setError(err.message);
+      toast.error(err.message || "Failed to save profile.");
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Resume upload handler
   const handleResumeUpload = async () => {
     if (!resumeFile) return setResumeError("Please select a file.");
     setResumeUploading(true);
@@ -226,15 +230,14 @@ const Profile = () => {
     try {
       const token = localStorage.getItem("token");
       const headers = {};
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      if (token) headers.Authorization = `Bearer ${token}`;
       const formData = new FormData();
       formData.append("file", resumeFile);
 
       const response = await fetch("/api/users/resume", {
         method: "POST",
-        credentials: "include", headers,
+        credentials: "include",
+        headers,
         body: formData,
       });
 
@@ -244,54 +247,19 @@ const Profile = () => {
 
       setProfileData((prev) => ({ ...prev, resumeUrl }));
       setResumeFile(null);
+      toast.success("Resume uploaded.");
     } catch (err) {
       setResumeError(err.message);
+      toast.error(err.message || "Failed to upload resume.");
     } finally {
       setResumeUploading(false);
     }
   };
 
-  // Loading and error UI
-  if (loading) {
-    return (
-      <div className="p-8 text-center text-lg text-gray-700">
-        Loading profile...
-      </div>
-    );
-  }
-  if (error && !isEditing) {
-    return (
-      <div className="p-8 text-center text-red-600 font-medium">{error}</div>
-    );
-  }
-
-  // Add these validation functions to your component
-  const validateDateRange = (startDate, endDate) => {
-    if (!startDate) return { valid: false, message: "Start date is required" };
-
-    if (endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-
-      if (start > end) {
-        return { valid: false, message: "End date must be after start date" };
-      }
-    }
-
-    return { valid: true, message: "" };
-  };
-
-  const isValidMonthInput = (dateStr) => {
-    const regex = /^\d{4}-(0[1-9]|1[0-2])$/;
-    return regex.test(dateStr);
-  };
-
   const formatDate = (dateString) => {
     if (!dateString || dateString.trim() === "") return null;
     const date = new Date(`${dateString}-01`);
-    if (isNaN(date.getTime())) {
-      return null; // instead of "Invalid Date"
-    }
+    if (isNaN(date.getTime())) return null;
     return date.toLocaleDateString("en-US", {
       month: "short",
       year: "numeric",
@@ -301,121 +269,303 @@ const Profile = () => {
   const formatDateRange = (startDate, endDate) => {
     const start = formatDate(startDate);
     const end = formatDate(endDate) || "Present";
-    return `${start} - ${end}`;
+    return start ? `${start} – ${end}` : null;
   };
 
-  // Render the full profile UI
-  return (
-    <>
-      <div className="space-y-6 max-w-4xl mx-auto px-4 py-8">
-        {/* Header and Actions */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
-          <div>
-            {isEditing ? (
-              <>
-                <button
-                  onClick={() => setIsEditing(false)}
-                  className="mr-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
-                  disabled={loading}
-                  type="button"
-                >
-                  <X className="inline mr-1" /> Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  disabled={loading}
-                  type="button"
-                >
-                  <Save className="inline mr-1" /> Save Changes
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                type="button"
-              >
-                <Edit className="inline mr-1" /> Edit Profile
-              </button>
-            )}
-          </div>
-        </div>
+  const initials = `${profileData.firstName?.[0] || ""}${profileData.lastName?.[0] || ""}`.toUpperCase() || "JH";
 
-        {/* Personal Info Section */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-          <div className="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
-            <div className="relative">
-              <img
-                src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=150&q=80"
-                alt="Profile"
-                className="w-24 h-24 rounded-full object-cover"
-              />
-              {isEditing && (
-                <button
-                  type="button"
-                  className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700"
-                  // TODO: Connect upload picture functionality
-                >
-                  <Upload className="w-5 h-5" />
-                </button>
+  return (
+    <div className="min-h-full bg-[#FAF8F5] flex-1">
+      <PageHeader
+        title="My Profile"
+        subtitle="Present your background, skills, and resume clearly to verified employers."
+        showSearch={false}
+        showViewToggle={false}
+      >
+        <div className="flex items-center gap-2 ml-auto">
+          {isEditing ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full shadow-sm transition-all"
+              >
+                <Save className="w-3.5 h-3.5" />
+                {loading ? "Saving..." : "Save Changes"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full shadow-sm transition-all"
+            >
+              <Edit className="w-3.5 h-3.5" />
+              Edit Profile
+            </button>
+          )}
+        </div>
+      </PageHeader>
+
+      <div className="p-8 max-w-5xl mx-auto space-y-6">
+        {loading && !profileData.firstName && (
+          <div className="bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm animate-pulse space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-2xl bg-stone-200/80" />
+              <div className="space-y-2 flex-1 max-w-xs">
+                <div className="h-6 bg-stone-200/80 rounded w-3/4" />
+                <div className="h-4 bg-stone-100 rounded w-1/2" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-xs font-medium">
+            {error}
+          </div>
+        )}
+
+        {/* Personal Info Card */}
+        <section className="bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 shadow-sm relative overflow-hidden">
+          <div className="h-[2px] w-full bg-gradient-to-r from-stone-200 via-indigo-300 to-stone-200 absolute top-0 left-0" />
+
+          <div className="flex flex-col md:flex-row items-start gap-6">
+            <div className="relative shrink-0">
+              {profileData.profilePicture ? (
+                <img
+                  src={profileData.profilePicture}
+                  alt="Profile"
+                  className="w-20 h-20 rounded-2xl object-cover border border-stone-200/80"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center font-serif text-2xl text-stone-800">
+                  {initials}
+                </div>
               )}
             </div>
-            <div className="flex-1 w-full max-w-md">
+
+            <div className="flex-1 w-full">
               {isEditing ? (
-                <>
-                  <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                        First Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="First Name"
+                        value={profileData.firstName}
+                        onChange={(e) =>
+                          handleInputChange("firstName", e.target.value)
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                        Last Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Last Name"
+                        value={profileData.lastName}
+                        onChange={(e) =>
+                          handleInputChange("lastName", e.target.value)
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                      Headline / Role Title
+                    </label>
                     <input
                       type="text"
-                      placeholder="First Name"
-                      value={profileData.firstName}
+                      placeholder="e.g. Senior Frontend Engineer"
+                      value={profileData.title}
                       onChange={(e) =>
-                        handleInputChange("firstName", e.target.value)
+                        handleInputChange("title", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Last Name"
-                      value={profileData.lastName}
-                      onChange={(e) =>
-                        handleInputChange("lastName", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+                      className={INPUT_CLS}
                     />
                   </div>
-                  <input
-                    type="text"
-                    placeholder="Job Title"
-                    value={profileData.title}
-                    onChange={(e) => handleInputChange("title", e.target.value)}
-                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 mb-2"
-                  />
-                  <textarea
-                    rows={3}
-                    placeholder="Bio"
-                    value={profileData.bio}
-                    onChange={(e) => handleInputChange("bio", e.target.value)}
-                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 resize-none"
-                  />
-                </>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="City, Country or Remote"
+                        value={profileData.location}
+                        onChange={(e) =>
+                          handleInputChange("location", e.target.value)
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                        Phone
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="+1 (555) 000-0000"
+                        value={profileData.phone}
+                        onChange={(e) =>
+                          handleInputChange("phone", e.target.value)
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                      Summary
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Brief overview of your experience and what you are looking for..."
+                      value={profileData.bio}
+                      onChange={(e) => handleInputChange("bio", e.target.value)}
+                      className={`${INPUT_CLS} resize-none`}
+                    />
+                  </div>
+                </div>
               ) : (
-                <>
-                  <h2 className="text-xl font-semibold">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-serif font-normal text-stone-900">
                     {profileData.firstName} {profileData.lastName}
                   </h2>
-                  <p className="text-blue-600">{profileData.title}</p>
-                  <p className="mt-1 text-gray-700">{profileData.bio}</p>
-                </>
+                  {profileData.title && (
+                    <p className="text-sm font-semibold text-indigo-600 mt-1">
+                      {profileData.title}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-500 mt-3">
+                    {profileData.email && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-stone-400" />
+                        {profileData.email}
+                      </span>
+                    )}
+                    {profileData.location && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                        {profileData.location}
+                      </span>
+                    )}
+                    {profileData.phone && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-stone-400" />
+                        {profileData.phone}
+                      </span>
+                    )}
+                  </div>
+
+                  {profileData.bio && (
+                    <p className="mt-4 text-sm text-stone-600 leading-relaxed max-w-2xl">
+                      {profileData.bio}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           </div>
-        </div>
+        </section>
+
+        {/* Resume Section */}
+        <section className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-serif font-normal text-stone-900">
+                  Resume / CV
+                </h3>
+                <p className="text-xs text-stone-500">
+                  {profileData?.resumeUrl
+                    ? "Your resume is attached and ready for applications."
+                    : "Upload a PDF or Word document so employers can review your work."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {profileData?.resumeUrl && (
+                <button
+                  type="button"
+                  onClick={openResumeModal}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5 text-stone-400" />
+                  Preview Resume
+                </button>
+              )}
+
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                id="resume-upload"
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    setResumeFile(e.target.files[0]);
+                    setResumeError("");
+                  }
+                }}
+                disabled={resumeUploading}
+              />
+              <label
+                htmlFor="resume-upload"
+                className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-700 bg-[#FAF8F5] border border-stone-200 hover:bg-stone-100 rounded-full transition-colors"
+              >
+                <Upload className="w-3.5 h-3.5 text-stone-500" />
+                {resumeFile ? resumeFile.name : "Choose File"}
+              </label>
+
+              {resumeFile && (
+                <button
+                  type="button"
+                  onClick={handleResumeUpload}
+                  disabled={resumeUploading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full transition-colors shadow-sm disabled:opacity-60"
+                >
+                  {resumeUploading ? "Uploading..." : "Upload Resume"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {resumeError && (
+            <p className="text-xs text-rose-600 mt-3">{resumeError}</p>
+          )}
+        </section>
 
         {/* Skills Section */}
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold mb-3">Skills</h3>
+        <section className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+          <h3 className="text-xl font-serif font-normal text-stone-900 mb-4">
+            Skills & Expertise
+          </h3>
           {isEditing ? (
             <SkillsEditor
               skills={profileData.skills}
@@ -423,222 +573,196 @@ const Profile = () => {
               onRemove={handleSkillRemove}
             />
           ) : (
-            <div className="flex flex-wrap gap-2 max-w-lg">
-              {profileData.skills.length === 0 && <p>No skills added</p>}
-              {profileData.skills.map((skill, i) => (
-                <span
-                  key={i}
-                  className="inline-block bg-blue-100 text-blue-700 rounded-full px-3 py-1 text-sm"
-                >
-                  {skill}
-                </span>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {profileData.skills.length === 0 ? (
+                <p className="text-xs text-stone-400">No skills added yet.</p>
+              ) : (
+                profileData.skills.map((skill, i) => (
+                  <span
+                    key={i}
+                    className="px-3 py-1 rounded-full text-xs font-mono bg-[#FAF8F5] text-stone-700 border border-stone-200/80"
+                  >
+                    {skill}
+                  </span>
+                ))
+              )}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Experience and Education Sections */}
-        <div className="mt-6">
-          {isEditing ? (
-            <>
+        {/* Experience & Education */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <section className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+            <div className="flex items-center gap-2.5 mb-4">
+              <Briefcase className="w-4 h-4 text-indigo-600" />
+              <h3 className="text-xl font-serif font-normal text-stone-900">
+                Experience
+              </h3>
+            </div>
+            {isEditing ? (
               <ExperienceEditor
                 experience={profileData.experience}
                 onAdd={handleExperienceAdd}
                 onUpdate={handleExperienceUpdate}
                 onRemove={handleExperienceRemove}
               />
+            ) : profileData.experience.length === 0 ? (
+              <p className="text-xs text-stone-400">No experience added yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {profileData.experience.map((exp, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70"
+                  >
+                    <p className="font-serif text-base text-stone-900">
+                      {exp.role}
+                    </p>
+                    <p className="text-xs font-semibold text-indigo-600 mt-0.5">
+                      {exp.company}
+                    </p>
+                    <p className="text-[11px] font-mono text-stone-400 mt-1">
+                      {formatDateRange(exp.startDate, exp.endDate) ||
+                        "Dates not specified"}
+                    </p>
+                    {exp.description && (
+                      <p className="text-xs text-stone-600 mt-2 leading-relaxed">
+                        {exp.description}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm">
+            <div className="flex items-center gap-2.5 mb-4">
+              <GraduationCap className="w-4 h-4 text-indigo-600" />
+              <h3 className="text-xl font-serif font-normal text-stone-900">
+                Education
+              </h3>
+            </div>
+            {isEditing ? (
               <EducationEditor
                 education={profileData.education}
                 onAdd={handleEducationAdd}
                 onUpdate={handleEducationUpdate}
                 onRemove={handleEducationRemove}
               />
-            </>
-          ) : (
-            <>
-              <h3 className="text-lg font-semibold mb-2">Experience</h3>
-              {profileData.experience.length === 0 ? (
-                <p>No experience added</p>
-              ) : (
-                profileData.experience.map((exp, i) => (
-                  <div key={i} className="mb-3 max-w-lg">
-                    <p className="font-semibold">
-                      {exp.role} at {exp.company}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {formatDateRange(exp.startDate, exp.endDate) ||
-                        "Date not available"}
-                    </p>
-                    <p>{exp.description}</p>
-                  </div>
-                ))
-              )}
-
-              <h3 className="text-lg font-semibold mt-6 mb-2">Education</h3>
-              {profileData.education.length === 0 ? (
-                <p>No education added</p>
-              ) : (
-                profileData.education.map((edu, i) => (
-                  <div key={i} className="mb-3 max-w-lg">
-                    <p className="font-semibold">
-                      {edu.degree} at {edu.school}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {formatDateRange(edu.startDate, edu.endDate) ||
-                        "Date not available"}
-                    </p>
-                    <p>{edu.fieldOfStudy}</p>
-                  </div>
-                ))
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Resume Upload Section */}
-        <div className="bg-blue-50 p-4 rounded-xl flex items-center gap-4 mb-6 mt-4">
-          <Upload className="text-blue-600 w-7 h-7" />
-          <span className="flex-1">
-            {profileData?.resumeUrl ? (
-              <button
-                onClick={openResumeModal}
-                className="text-blue-700 underline hover:text-blue-800 focus:outline-none"
-              >
-                View Uploaded Resume
-              </button>
+            ) : profileData.education.length === 0 ? (
+              <p className="text-xs text-stone-400">No education added yet.</p>
             ) : (
-              "No resume uploaded"
+              <div className="space-y-4">
+                {profileData.education.map((edu, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/70"
+                  >
+                    <p className="font-serif text-base text-stone-900">
+                      {edu.degree}
+                    </p>
+                    <p className="text-xs font-semibold text-indigo-600 mt-0.5">
+                      {edu.school}
+                    </p>
+                    <p className="text-[11px] font-mono text-stone-400 mt-1">
+                      {formatDateRange(edu.startDate, edu.endDate) ||
+                        "Dates not specified"}
+                    </p>
+                    {edu.fieldOfStudy && (
+                      <p className="text-xs text-stone-600 mt-2">
+                        {edu.fieldOfStudy}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
-          </span>
-
-          <input
-            type="file"
-            accept=".pdf,.doc,.docx"
-            id="resume-upload"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                setResumeFile(e.target.files[0]);
-                setResumeError("");
-              }
-            }}
-            disabled={resumeUploading}
-          />
-          <label
-            htmlFor="resume-upload"
-            className="cursor-pointer bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Select Resume
-          </label>
-
-          {resumeFile && (
-            <span className="ml-4 truncate max-w-xs" title={resumeFile.name}>
-              Selected file: {resumeFile.name}
-            </span>
-          )}
-
-          <button
-            onClick={() => {
-              if (resumeFile && !resumeUploading) {
-                handleResumeUpload();
-              } else {
-                setResumeError("Please select a file.");
-              }
-            }}
-            disabled={resumeUploading}
-            className={`ml-4 px-4 py-2 rounded-lg ${
-              resumeUploading
-                ? "opacity-60 cursor-not-allowed"
-                : "bg-green-600 text-white hover:bg-green-700"
-            }`}
-            type="button"
-          >
-            {resumeUploading ? "Uploading..." : "Upload Resume"}
-          </button>
+          </section>
         </div>
-
-        {resumeError && <div className="text-red-600">{resumeError}</div>}
       </div>
 
       {/* Resume Preview Modal */}
       {showResumeModal && profileData?.resumeUrl && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4"
           onClick={closeResumeModal}
         >
           <div
-            className="bg-white rounded-lg shadow-lg w-full max-w-4xl p-6 relative h-[85vh] flex flex-col mx-4"
+            className="bg-white border border-stone-200/80 rounded-3xl shadow-2xl w-full max-w-4xl p-6 relative h-[85vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header with controls */}
             <div className="flex items-center justify-between mb-4">
-              <h4 className="text-lg font-semibold">
-                {profileData.firstName} {profileData.lastName} - Resume
+              <h4 className="text-xl font-serif font-normal text-stone-900">
+                {profileData.firstName} {profileData.lastName} — Resume
               </h4>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
+                  type="button"
                   onClick={() => {
                     const link = document.createElement("a");
                     link.href = buildResumeHref();
                     link.download = `${profileData.firstName}_${profileData.lastName}_Resume.pdf`;
                     link.click();
                   }}
-                  className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded"
+                  className="p-2 text-stone-400 hover:text-indigo-600 hover:bg-stone-100 rounded-full transition-colors"
                   aria-label="Download Resume"
                   title="Download Resume"
                 >
-                  <Download className="h-5 w-5" />
+                  <Download className="h-4 w-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => window.open(buildResumeHref(), "_blank")}
-                  className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded"
+                  className="p-2 text-stone-400 hover:text-indigo-600 hover:bg-stone-100 rounded-full transition-colors"
                   aria-label="Open in New Tab"
                   title="Open in New Tab"
                 >
-                  <ExternalLink className="h-5 w-5" />
+                  <ExternalLink className="h-4 w-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={closeResumeModal}
-                  className="p-2 text-gray-500 hover:text-red-600 hover:bg-gray-100 rounded"
+                  className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-full transition-colors"
                   aria-label="Close Resume Viewer"
                   title="Close"
                 >
-                  <X className="h-6 w-6" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
 
-            {/* Loading state */}
             {resumeLoading && (
               <div className="flex items-center justify-center flex-1">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />
               </div>
             )}
 
-            {/* Error state */}
             {resumeModalError && (
-              <div className="flex flex-col items-center justify-center flex-1 text-gray-500">
-                <div className="text-6xl mb-4">📄</div>
-                <p className="text-lg mb-2">Unable to preview this resume</p>
-                <p className="text-sm mb-4">
-                  The file might not be compatible with preview
+              <div className="flex flex-col items-center justify-center flex-1 text-stone-500">
+                <FileText className="w-10 h-10 text-stone-300 mb-3" />
+                <p className="font-serif text-lg text-stone-900 mb-1">
+                  Unable to preview this resume
+                </p>
+                <p className="text-xs text-stone-500 mb-4">
+                  The file format may not support inline preview.
                 </p>
                 <button
+                  type="button"
                   onClick={() => window.open(buildResumeHref(), "_blank")}
-                  className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                  className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
                 >
                   Open in New Tab
                 </button>
               </div>
             )}
 
-            {/* PDF Iframe */}
             <iframe
               src={buildResumeHref()}
               title="Resume Preview"
               width="100%"
               height="100%"
-              className={`border rounded-md flex-1 ${
+              className={`border border-stone-200 rounded-2xl flex-1 ${
                 resumeLoading || resumeModalError ? "hidden" : ""
               }`}
               onLoad={() => setResumeLoading(false)}
@@ -650,11 +774,9 @@ const Profile = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
-
-
 
 function SkillsEditor({ skills, onAdd, onRemove }) {
   const [inputValue, setInputValue] = useState("");
@@ -667,43 +789,42 @@ function SkillsEditor({ skills, onAdd, onRemove }) {
     }
   };
 
-  const onKeyDown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAdd();
-    }
-  };
-
   return (
-    <>
-      <div className="flex max-w-lg gap-2 mb-3">
+    <div className="space-y-3">
+      <div className="flex max-w-lg gap-2">
         <input
           type="text"
-          placeholder="Add skill"
+          placeholder="Add a skill (e.g. TypeScript)"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={onKeyDown}
-          className="flex-grow px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleAdd();
+            }
+          }}
+          className={INPUT_CLS}
         />
         <button
           type="button"
           onClick={handleAdd}
-          className="bg-blue-600 text-white rounded-md px-4 py-2 hover:bg-blue-700"
+          className="px-4 py-2 bg-stone-900 hover:bg-indigo-700 text-white rounded-full text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
         >
-          <Plus />
+          <Plus className="w-4 h-4" />
+          Add
         </button>
       </div>
-      <div className="flex flex-wrap gap-2 max-w-lg">
+      <div className="flex flex-wrap gap-2">
         {skills.map((skill, i) => (
           <span
             key={i}
-            className="inline-flex items-center bg-blue-100 text-blue-700 rounded-full px-3 py-1 text-sm"
+            className="inline-flex items-center gap-1.5 bg-[#FAF8F5] text-stone-700 border border-stone-200 rounded-full px-3 py-1 text-xs font-mono"
           >
             {skill}
             <button
               type="button"
               onClick={() => onRemove(skill)}
-              className="ml-1 hover:text-red-600"
+              className="text-stone-400 hover:text-rose-600 transition-colors"
               aria-label={`Remove skill ${skill}`}
             >
               <X className="w-3 h-3" />
@@ -711,7 +832,7 @@ function SkillsEditor({ skills, onAdd, onRemove }) {
           </span>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -724,14 +845,8 @@ function ExperienceEditor({ experience, onAdd, onUpdate, onRemove }) {
     description: "",
   });
 
-  const handleChange = (field, value) => {
-    setNewExp((prev) => ({ ...prev, [field]: value }));
-  };
-
   const handleAdd = () => {
-    if (!newExp.company.trim() || !newExp.role.trim()) {
-      return;
-    }
+    if (!newExp.company.trim() || !newExp.role.trim()) return;
     onAdd(newExp);
     setNewExp({
       company: "",
@@ -743,44 +858,48 @@ function ExperienceEditor({ experience, onAdd, onUpdate, onRemove }) {
   };
 
   return (
-    <div className="max-w-lg">
-      <h3 className="text-lg font-semibold mb-3">Experience</h3>
-      {experience.length === 0 && <p>No experience added</p>}
+    <div className="space-y-3">
       {experience.map((exp, i) => (
         <div
           key={i}
-          className="border border-gray-300 rounded p-3 mb-3 relative"
+          className="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4 space-y-2 relative"
         >
+          <button
+            type="button"
+            onClick={() => onRemove(i)}
+            className="absolute top-3 right-3 p-1 text-stone-400 hover:text-rose-600 rounded-full"
+            aria-label={`Remove experience at ${exp.company}`}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
           <input
             type="text"
             placeholder="Company"
             value={exp.company}
             onChange={(e) => onUpdate(i, { ...exp, company: e.target.value })}
-            className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            className={INPUT_CLS}
           />
           <input
             type="text"
             placeholder="Role"
             value={exp.role}
             onChange={(e) => onUpdate(i, { ...exp, role: e.target.value })}
-            className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            className={INPUT_CLS}
           />
-          <div className="flex gap-2 mb-1">
+          <div className="grid grid-cols-2 gap-2">
             <input
               type="month"
-              placeholder="Start Date"
               value={exp.startDate}
               onChange={(e) =>
                 onUpdate(i, { ...exp, startDate: e.target.value })
               }
-              className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+              className={INPUT_CLS}
             />
             <input
               type="month"
-              placeholder="End Date"
               value={exp.endDate}
               onChange={(e) => onUpdate(i, { ...exp, endDate: e.target.value })}
-              className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+              className={INPUT_CLS}
             />
           </div>
           <textarea
@@ -790,64 +909,65 @@ function ExperienceEditor({ experience, onAdd, onUpdate, onRemove }) {
             onChange={(e) =>
               onUpdate(i, { ...exp, description: e.target.value })
             }
-            className="w-full px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500 resize-none"
+            className={`${INPUT_CLS} resize-none`}
           />
-          <button
-            onClick={() => onRemove(i)}
-            className="absolute top-1 right-1 text-red-600 hover:text-red-800"
-            title="Remove experience"
-            aria-label={`Remove experience at ${exp.company}`}
-          >
-            <Trash2 size={18} />
-          </button>
         </div>
       ))}
 
-      <div className="border border-gray-300 rounded p-3">
-        <h4 className="font-semibold mb-2">Add Experience</h4>
+      <div className="border border-dashed border-stone-300 rounded-xl p-4 space-y-2 bg-[#FAF8F5]/50">
+        <p className="text-xs font-semibold text-stone-700">Add Experience</p>
         <input
           type="text"
           placeholder="Company"
           value={newExp.company}
-          onChange={(e) => handleChange("company", e.target.value)}
-          className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+          onChange={(e) =>
+            setNewExp((prev) => ({ ...prev, company: e.target.value }))
+          }
+          className={INPUT_CLS}
         />
         <input
           type="text"
           placeholder="Role"
           value={newExp.role}
-          onChange={(e) => handleChange("role", e.target.value)}
-          className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+          onChange={(e) =>
+            setNewExp((prev) => ({ ...prev, role: e.target.value }))
+          }
+          className={INPUT_CLS}
         />
-        <div className="flex gap-2 mb-1">
+        <div className="grid grid-cols-2 gap-2">
           <input
             type="month"
-            placeholder="Start Date"
             value={newExp.startDate}
-            onChange={(e) => handleChange("startDate", e.target.value)}
-            className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            onChange={(e) =>
+              setNewExp((prev) => ({ ...prev, startDate: e.target.value }))
+            }
+            className={INPUT_CLS}
           />
           <input
             type="month"
-            placeholder="End Date"
             value={newExp.endDate}
-            onChange={(e) => handleChange("endDate", e.target.value)}
-            className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            onChange={(e) =>
+              setNewExp((prev) => ({ ...prev, endDate: e.target.value }))
+            }
+            className={INPUT_CLS}
           />
         </div>
         <textarea
           rows={2}
           placeholder="Description"
           value={newExp.description}
-          onChange={(e) => handleChange("description", e.target.value)}
-          className="w-full px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500 resize-none mb-2"
+          onChange={(e) =>
+            setNewExp((prev) => ({ ...prev, description: e.target.value }))
+          }
+          className={`${INPUT_CLS} resize-none`}
         />
         <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
           type="button"
+          onClick={handleAdd}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-stone-900 hover:bg-indigo-700 text-white rounded-full text-xs font-semibold transition-colors"
         >
-          <Plus className="inline mr-1" /> Add Experience
+          <Plus className="w-3.5 h-3.5" />
+          Add Experience
         </button>
       </div>
     </div>
@@ -863,14 +983,8 @@ function EducationEditor({ education, onAdd, onUpdate, onRemove }) {
     endDate: "",
   });
 
-  const handleChange = (field, value) => {
-    setNewEdu((prev) => ({ ...prev, [field]: value }));
-  };
-
   const handleAdd = () => {
-    if (!newEdu.school.trim() || !newEdu.degree.trim()) {
-      return;
-    }
+    if (!newEdu.school.trim() || !newEdu.degree.trim()) return;
     onAdd(newEdu);
     setNewEdu({
       school: "",
@@ -882,27 +996,33 @@ function EducationEditor({ education, onAdd, onUpdate, onRemove }) {
   };
 
   return (
-    <div className="max-w-lg mt-6">
-      <h3 className="text-lg font-semibold mb-3">Education</h3>
-      {education.length === 0 && <p>No education added</p>}
+    <div className="space-y-3">
       {education.map((edu, i) => (
         <div
           key={i}
-          className="border border-gray-300 rounded p-3 mb-3 relative"
+          className="bg-[#FAF8F5] border border-stone-200 rounded-xl p-4 space-y-2 relative"
         >
+          <button
+            type="button"
+            onClick={() => onRemove(i)}
+            className="absolute top-3 right-3 p-1 text-stone-400 hover:text-rose-600 rounded-full"
+            aria-label={`Remove education from ${edu.school}`}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
           <input
             type="text"
             placeholder="School"
             value={edu.school}
             onChange={(e) => onUpdate(i, { ...edu, school: e.target.value })}
-            className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            className={INPUT_CLS}
           />
           <input
             type="text"
             placeholder="Degree"
             value={edu.degree}
             onChange={(e) => onUpdate(i, { ...edu, degree: e.target.value })}
-            className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            className={INPUT_CLS}
           />
           <input
             type="text"
@@ -911,83 +1031,81 @@ function EducationEditor({ education, onAdd, onUpdate, onRemove }) {
             onChange={(e) =>
               onUpdate(i, { ...edu, fieldOfStudy: e.target.value })
             }
-            className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            className={INPUT_CLS}
           />
-          <div className="flex gap-2 mb-1">
+          <div className="grid grid-cols-2 gap-2">
             <input
               type="month"
-              placeholder="Start Date"
               value={edu.startDate}
               onChange={(e) =>
                 onUpdate(i, { ...edu, startDate: e.target.value })
               }
-              className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+              className={INPUT_CLS}
             />
             <input
               type="month"
-              placeholder="End Date"
               value={edu.endDate}
               onChange={(e) => onUpdate(i, { ...edu, endDate: e.target.value })}
-              className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+              className={INPUT_CLS}
             />
           </div>
-          <button
-            onClick={() => onRemove(i)}
-            className="absolute top-1 right-1 text-red-600 hover:text-red-800"
-            title="Remove education"
-            aria-label={`Remove education from ${edu.school}`}
-            type="button"
-          >
-            <Trash2 size={18} />
-          </button>
         </div>
       ))}
 
-      <div className="border border-gray-300 rounded p-3">
-        <h4 className="font-semibold mb-2">Add Education</h4>
+      <div className="border border-dashed border-stone-300 rounded-xl p-4 space-y-2 bg-[#FAF8F5]/50">
+        <p className="text-xs font-semibold text-stone-700">Add Education</p>
         <input
           type="text"
           placeholder="School"
           value={newEdu.school}
-          onChange={(e) => handleChange("school", e.target.value)}
-          className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+          onChange={(e) =>
+            setNewEdu((prev) => ({ ...prev, school: e.target.value }))
+          }
+          className={INPUT_CLS}
         />
         <input
           type="text"
           placeholder="Degree"
           value={newEdu.degree}
-          onChange={(e) => handleChange("degree", e.target.value)}
-          className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+          onChange={(e) =>
+            setNewEdu((prev) => ({ ...prev, degree: e.target.value }))
+          }
+          className={INPUT_CLS}
         />
         <input
           type="text"
           placeholder="Field of Study"
           value={newEdu.fieldOfStudy}
-          onChange={(e) => handleChange("fieldOfStudy", e.target.value)}
-          className="w-full mb-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+          onChange={(e) =>
+            setNewEdu((prev) => ({ ...prev, fieldOfStudy: e.target.value }))
+          }
+          className={INPUT_CLS}
         />
-        <div className="flex gap-2 mb-1">
+        <div className="grid grid-cols-2 gap-2">
           <input
             type="month"
-            placeholder="Start Date"
             value={newEdu.startDate}
-            onChange={(e) => handleChange("startDate", e.target.value)}
-            className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            onChange={(e) =>
+              setNewEdu((prev) => ({ ...prev, startDate: e.target.value }))
+            }
+            className={INPUT_CLS}
           />
           <input
             type="month"
-            placeholder="End Date"
             value={newEdu.endDate}
-            onChange={(e) => handleChange("endDate", e.target.value)}
-            className="flex-1 px-2 py-1 border rounded focus:ring-1 focus:ring-blue-500"
+            onChange={(e) =>
+              setNewEdu((prev) => ({ ...prev, endDate: e.target.value }))
+            }
+            className={INPUT_CLS}
           />
         </div>
         <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
           type="button"
+          onClick={handleAdd}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-stone-900 hover:bg-indigo-700 text-white rounded-full text-xs font-semibold transition-colors"
         >
-          <Plus className="inline mr-1" /> Add Education
+          <Plus className="w-3.5 h-3.5" />
+          Add Education
         </button>
       </div>
     </div>

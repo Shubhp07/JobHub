@@ -25,7 +25,7 @@ const App = () => {
     <JobProvider>
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-white font-sans">
+        <div className="min-h-screen bg-surface text-on-surface font-sans">
           <Routes>
             {/* --- Public Routes --- */}
             <Route path="/" element={<LandingPage />} />

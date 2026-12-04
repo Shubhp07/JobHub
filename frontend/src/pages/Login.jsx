@@ -84,12 +84,12 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface dark:bg-gradient-to-br dark:from-spenceDarker dark:via-spencePrimary dark:to-spenceDarker bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <Link
             to="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-8 transition-colors"
+            className="inline-flex items-center text-blue-600 dark:text-indigo-400 hover:text-blue-700 dark:hover:text-indigo-300 mb-8 transition-colors"
           >
             <ArrowLeft className="h-5 w-5 mr-2" />
             Back to Home
@@ -99,25 +99,25 @@ const Login = () => {
               <img src="/jobhub-logo.png" alt="JobHub Logo" className="h-10 w-auto object-contain" />
             </Link>
           </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+          <h2 className="text-3xl font-bold text-on-surface mb-2">
             Welcome Back
           </h2>
-          <p className="text-gray-600">
+          <p className="text-on-surface-variant">
             Sign in to your account to continue your job search
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <div className="bg-surface-bright rounded-2xl shadow-xl p-8 border border-line">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-on-surface-variant mb-2"
               >
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant h-5 w-5" />
                 <input
                   id="email"
                   name="email"
@@ -125,7 +125,7 @@ const Login = () => {
                   required
                   value={formData.email}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full pl-10 pr-4 py-3 border border-line bg-surface text-on-surface placeholder-on-surface-variant rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                   placeholder="Enter your email"
                 />
               </div>
@@ -134,12 +134,12 @@ const Login = () => {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-on-surface-variant mb-2"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant h-5 w-5" />
                 <input
                   id="password"
                   name="password"
@@ -147,13 +147,13 @@ const Login = () => {
                   required
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full pl-10 pr-12 py-3 border border-line bg-surface text-on-surface placeholder-on-surface-variant rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                   placeholder="Enter your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -172,18 +172,18 @@ const Login = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                  className="w-4 h-4 text-blue-600 bg-surface border-line rounded focus:ring-indigo-500 focus:ring-2"
                 />
                 <label
                   htmlFor="rememberMe"
-                  className="ml-2 text-sm text-gray-700"
+                  className="ml-2 text-sm text-on-surface-variant"
                 >
                   Remember me
                 </label>
               </div>
               <Link
                 to="/forgot-password"
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                className="text-sm text-blue-600 dark:text-indigo-400 hover:text-blue-700 dark:hover:text-indigo-300 font-medium transition-colors"
               >
                 Forgot password?
               </Link>
@@ -201,10 +201,10 @@ const Login = () => {
           <div className="mt-6">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
+                <div className="w-full border-t border-line" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
+                <span className="px-2 bg-surface-bright text-on-surface-variant">
                   Or continue with
                 </span>
               </div>
@@ -218,7 +218,7 @@ const Login = () => {
                   window.location.href =
                     `${API_BASE_URL}/oauth2/authorization/google`;
                 }}
-                className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
+                className="w-full inline-flex justify-center py-3 px-4 border border-line rounded-lg shadow-sm bg-surface text-sm font-medium text-on-surface-variant hover:bg-surface-variant transition-colors"
               >
                 <svg
                   className="h-5 w-5"
@@ -233,7 +233,7 @@ const Login = () => {
 
             <button
               type="button"
-              className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
+              className="w-full inline-flex justify-center py-3 px-4 border border-line rounded-lg shadow-sm bg-surface text-sm font-medium text-on-surface-variant hover:bg-surface-variant transition-colors"
               disabled
             >
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -244,11 +244,11 @@ const Login = () => {
           </div>
 
           <div className="mt-6 text-center">
-            <p className="text-gray-600">
+            <p className="text-on-surface-variant">
               Don't have an account?{" "}
               <Link
                 to="/signin"
-                className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                className="text-blue-600 dark:text-indigo-400 hover:text-blue-700 dark:hover:text-indigo-300 font-medium transition-colors"
               >
                 Create one here
               </Link>
@@ -256,10 +256,10 @@ const Login = () => {
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-blue-50 dark:bg-indigo-950/50 border border-blue-200 dark:border-indigo-800 rounded-lg p-4">
           <div className="flex items-start">
-            <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
-            <div className="text-sm text-blue-800">
+            <AlertCircle className="h-5 w-5 text-blue-600 dark:text-indigo-400 mt-0.5 mr-3 flex-shrink-0" />
+            <div className="text-sm text-blue-800 dark:text-indigo-200">
               <p className="font-medium mb-1">Your account is secure</p>
               <p>
                 We use industry-standard encryption to protect your personal

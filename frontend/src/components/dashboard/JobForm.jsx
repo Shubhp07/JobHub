@@ -137,26 +137,26 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
 
   return (
     <div className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
-      <div className="bg-white border border-stone-200/80 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden text-stone-900">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-stone-100 bg-[#FAF8F5]">
+      <div className="bg-surface-bright border border-line rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden text-on-surface">
+        <div className="flex items-center justify-between px-8 py-6 border-b border-line bg-surface">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-normal text-stone-900 tracking-tight">Post New Job</h2>
-            <p className="text-xs text-stone-500 font-sans mt-0.5">
+            <h2 className="text-2xl sm:text-3xl font-serif font-normal text-on-surface tracking-tight">Post New Job</h2>
+            <p className="text-xs text-on-surface-variant font-sans mt-0.5">
               Fill in the details to create a new verified job listing
             </p>
           </div>
           <button
             onClick={handleClose}
-            className="p-2 hover:bg-stone-200/60 rounded-full transition-colors text-stone-400 hover:text-stone-700"
+            className="p-2 hover:bg-surface-variant rounded-full transition-colors text-on-surface-variant hover:text-on-surface"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto max-h-[calc(90vh-140px)] bg-white">
+        <form onSubmit={handleSubmit} className="overflow-y-auto max-h-[calc(90vh-140px)] bg-surface-bright">
           <div className="p-8 space-y-6">
             {submissionError && (
-              <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+              <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
                 {submissionError}
               </div>
             )}
@@ -181,7 +181,7 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
 
             {/* Options */}
             <div className="flex gap-6 pt-2">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-stone-700">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-on-surface">
                 <input
                   type="checkbox"
                   checked={formData.remote}
@@ -191,11 +191,11 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
                       remote: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-stone-900 border-stone-300 rounded focus:ring-indigo-500"
+                  className="w-4 h-4 text-indigo-600 bg-surface border-line rounded focus:ring-indigo-500"
                 />
                 <span>Remote work available</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-stone-700">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-on-surface">
                 <input
                   type="checkbox"
                   checked={formData.urgent}
@@ -205,7 +205,7 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
                       urgent: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-stone-900 border-stone-300 rounded focus:ring-indigo-500"
+                  className="w-4 h-4 text-indigo-600 bg-surface border-line rounded focus:ring-indigo-500"
                 />
                 <span>Urgent hiring</span>
               </label>
@@ -213,18 +213,18 @@ const JobForm = ({ isOpen, onClose, onJobCreated }) => {
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 px-8 py-5 border-t border-stone-100 bg-[#FAF8F5]">
+          <div className="flex items-center justify-end gap-3 px-8 py-5 border-t border-line bg-surface">
             <button
               type="button"
               onClick={handleClose}
-              className="px-5 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors shadow-sm"
+              className="px-5 py-2 text-xs font-semibold text-on-surface bg-surface-bright border border-line rounded-full hover:bg-surface-variant transition-colors shadow-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`px-6 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-indigo-700 rounded-full shadow-sm hover:shadow-md transition-all active:scale-[0.98] ${
+              className={`px-6 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 rounded-full shadow-sm hover:shadow-md transition-all active:scale-[0.98] ${
                 isSubmitting ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >

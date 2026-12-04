@@ -26,27 +26,27 @@ import {
 const STATUS_STYLES = {
   APPLIED: {
     label: "Applied",
-    cls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    cls: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
   },
   REVIEW: {
     label: "Under Review",
-    cls: "bg-amber-50 text-amber-700 border-amber-200",
+    cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
   },
   INTERVIEW: {
     label: "Interview",
-    cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
   },
   OFFER: {
     label: "Offer",
-    cls: "bg-purple-50 text-purple-700 border-purple-200",
+    cls: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800",
   },
   REJECTED: {
     label: "Not Selected",
-    cls: "bg-rose-50 text-rose-700 border-rose-200",
+    cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
   },
   WITHDRAWN: {
     label: "Withdrawn",
-    cls: "bg-stone-100 text-stone-600 border-stone-200",
+    cls: "bg-surface-variant text-on-surface-variant border-line",
   },
 };
 
@@ -241,7 +241,7 @@ const DashboardOverview = ({ onNavigate }) => {
   const firstName = user.name.split(" ")[0] || "there";
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title={`Welcome back, ${firstName}`}
         subtitle="Track your active applications, interviews, and curated roles in one calm workspace."
@@ -263,20 +263,20 @@ const DashboardOverview = ({ onNavigate }) => {
         {/* Main Content Columns */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
           {/* Recent Applications */}
-          <section className="xl:col-span-2 bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col">
-            <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between gap-3">
+          <section className="xl:col-span-2 bg-surface-bright rounded-2xl border border-line shadow-sm overflow-hidden flex flex-col">
+            <div className="px-6 py-5 border-b border-line flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-serif font-normal text-stone-900">
+                <h2 className="text-xl font-serif font-normal text-on-surface">
                   Recent Applications
                 </h2>
-                <p className="text-xs text-stone-500 font-sans mt-0.5">
+                <p className="text-xs text-on-surface-variant font-sans mt-0.5">
                   Latest role submissions and status updates
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate?.("applications")}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors shrink-0"
               >
                 View all →
               </button>
@@ -287,12 +287,12 @@ const DashboardOverview = ({ onNavigate }) => {
                 [1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200/60 animate-pulse flex items-center gap-3"
+                    className="p-4 rounded-xl bg-surface border border-line animate-pulse flex items-center gap-3"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-stone-200/80 shrink-0" />
+                    <div className="w-10 h-10 rounded-xl bg-surface-variant shrink-0" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-stone-200/80 rounded w-3/4" />
-                      <div className="h-3 bg-stone-100 rounded w-1/2" />
+                      <div className="h-4 bg-surface-variant rounded w-3/4" />
+                      <div className="h-3 bg-surface-variant/60 rounded w-1/2" />
                     </div>
                   </div>
                 ))
@@ -301,31 +301,31 @@ const DashboardOverview = ({ onNavigate }) => {
                   const statusKey = (app.status || "APPLIED").toUpperCase();
                   const statusMeta = STATUS_STYLES[statusKey] || {
                     label: statusKey,
-                    cls: "bg-stone-100 text-stone-600 border-stone-200",
+                    cls: "bg-surface-variant text-on-surface-variant border-line",
                   };
                   return (
                     <div
                       key={app.id}
                       onClick={() => onNavigate?.("applications")}
-                      className="flex items-center gap-3.5 p-3.5 rounded-xl bg-[#FAF8F5]/70 hover:bg-[#FAF8F5] border border-stone-200/60 hover:border-stone-300/80 cursor-pointer transition-all"
+                      className="flex items-center gap-3.5 p-3.5 rounded-xl bg-surface/70 hover:bg-surface border border-line hover:border-on-surface-variant/40 cursor-pointer transition-all"
                     >
                       {app.companyLogo ? (
                         <img
                           src={app.companyLogo}
                           alt={app.company || "Company"}
-                          className="w-10 h-10 rounded-xl object-cover border border-stone-200/80 shrink-0"
+                          className="w-10 h-10 rounded-xl object-cover border border-line shrink-0"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-white border border-stone-200/80 flex items-center justify-center font-serif text-base text-stone-700 shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-surface-bright border border-line flex items-center justify-center font-serif text-base text-on-surface shrink-0">
                           {getCompanyInitial(app.company)}
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="font-serif text-base text-stone-900 truncate leading-snug">
+                        <p className="font-serif text-base text-on-surface truncate leading-snug">
                           {app.jobTitle || "Untitled Role"}
                         </p>
-                        <p className="text-xs text-stone-500 truncate">
-                          <span className="font-semibold text-indigo-600">
+                        <p className="text-xs text-on-surface-variant truncate">
+                          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                             {app.company || "Company"}
                           </span>
                           {" · "}
@@ -344,19 +344,19 @@ const DashboardOverview = ({ onNavigate }) => {
                 })
               ) : (
                 <div className="text-center py-10 px-4">
-                  <div className="w-11 h-11 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-3">
-                    <FileText className="w-5 h-5 text-stone-400" />
+                  <div className="w-11 h-11 rounded-2xl bg-surface-variant border border-line flex items-center justify-center mx-auto mb-3">
+                    <FileText className="w-5 h-5 text-on-surface-variant" />
                   </div>
-                  <p className="font-serif text-lg text-stone-900 mb-1">
+                  <p className="font-serif text-lg text-on-surface mb-1">
                     No applications yet
                   </p>
-                  <p className="text-xs text-stone-500 mb-4">
+                  <p className="text-xs text-on-surface-variant mb-4">
                     Explore open roles and submit your first application.
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigate?.("jobs")}
-                    className="px-4 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white text-xs font-semibold transition-colors shadow-sm"
                   >
                     Browse Open Roles
                   </button>
@@ -366,20 +366,20 @@ const DashboardOverview = ({ onNavigate }) => {
           </section>
 
           {/* Recommended Open Roles */}
-          <section className="xl:col-span-3 bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col">
-            <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between gap-3">
+          <section className="xl:col-span-3 bg-surface-bright rounded-2xl border border-line shadow-sm overflow-hidden flex flex-col">
+            <div className="px-6 py-5 border-b border-line flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-serif font-normal text-stone-900">
+                <h2 className="text-xl font-serif font-normal text-on-surface">
                   Recommended Open Roles
                 </h2>
-                <p className="text-xs text-stone-500 font-sans mt-0.5">
+                <p className="text-xs text-on-surface-variant font-sans mt-0.5">
                   Verified opportunities currently accepting applications
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate?.("jobs")}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors shrink-0"
               >
                 Explore all →
               </button>
@@ -390,10 +390,10 @@ const DashboardOverview = ({ onNavigate }) => {
                 [1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="p-5 rounded-xl bg-[#FAF8F5] border border-stone-200/60 animate-pulse space-y-3"
+                    className="p-5 rounded-xl bg-surface border border-line animate-pulse space-y-3"
                   >
-                    <div className="h-5 bg-stone-200/80 rounded w-1/2" />
-                    <div className="h-3 bg-stone-100 rounded w-2/3" />
+                    <div className="h-5 bg-surface-variant rounded w-1/2" />
+                    <div className="h-3 bg-surface-variant/60 rounded w-2/3" />
                   </div>
                 ))
               ) : recommendedJobs.length > 0 ? (
@@ -404,7 +404,7 @@ const DashboardOverview = ({ onNavigate }) => {
                   return (
                     <div
                       key={job.id}
-                      className="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group/role"
+                      className="p-4 sm:p-5 rounded-2xl border border-line bg-surface-bright hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group/role"
                     >
                       <div className="flex items-start justify-between gap-4 mb-2.5">
                         <div className="flex items-start gap-3 min-w-0">
@@ -412,26 +412,26 @@ const DashboardOverview = ({ onNavigate }) => {
                             <img
                               src={job.companyLogo}
                               alt={job.company || "Company"}
-                              className="w-10 h-10 rounded-xl object-cover border border-stone-200/80 shrink-0"
+                              className="w-10 h-10 rounded-xl object-cover border border-line shrink-0"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200/80 flex items-center justify-center font-serif text-base text-stone-700 shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-surface-variant border border-line flex items-center justify-center font-serif text-base text-on-surface shrink-0">
                               {getCompanyInitial(job.company)}
                             </div>
                           )}
                           <div className="min-w-0">
                             <h3
                               onClick={() => setSelectedJob(job)}
-                              className="text-base sm:text-lg font-serif font-normal text-stone-900 group-hover/role:text-indigo-700 cursor-pointer transition-colors truncate"
+                              className="text-base sm:text-lg font-serif font-normal text-on-surface group-hover/role:text-indigo-600 dark:group-hover/role:text-indigo-400 cursor-pointer transition-colors truncate"
                             >
                               {job.title}
                             </h3>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-semibold text-indigo-600">
+                              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                                 {job.company || "Company Confidential"}
                               </span>
                               {job.jobType && (
-                                <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-stone-100 text-stone-600 border border-stone-200/80">
+                                <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-surface-variant text-on-surface-variant border border-line">
                                   {JOB_TYPE_LABELS[job.jobType] || job.jobType}
                                 </span>
                               )}
@@ -439,19 +439,19 @@ const DashboardOverview = ({ onNavigate }) => {
                           </div>
                         </div>
 
-                        <div className="text-sm font-serif text-stone-900 shrink-0 hidden sm:block">
+                        <div className="text-sm font-serif text-on-surface shrink-0 hidden sm:block">
                           {formatSalary(job)}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-stone-100 flex-wrap">
-                        <div className="flex items-center gap-4 text-xs text-stone-500">
+                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-line flex-wrap">
+                        <div className="flex items-center gap-4 text-xs text-on-surface-variant">
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                            <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                             {job.location || "Flexible"}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-stone-400" />
+                            <Clock className="w-3.5 h-3.5 text-on-surface-variant" />
                             {job.createdAt
                               ? new Date(job.createdAt).toLocaleDateString()
                               : "Recently"}
@@ -462,7 +462,7 @@ const DashboardOverview = ({ onNavigate }) => {
                           <button
                             type="button"
                             onClick={() => setSelectedJob(job)}
-                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 transition-colors"
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant/70 transition-colors"
                           >
                             View
                           </button>
@@ -472,10 +472,10 @@ const DashboardOverview = ({ onNavigate }) => {
                             disabled={isApplied || isApplying}
                             className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm ${
                               isApplied
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default shadow-none"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 cursor-default shadow-none"
                                 : isApplying
-                                  ? "bg-stone-700 text-white opacity-75 cursor-wait"
-                                  : "bg-stone-900 hover:bg-indigo-700 text-white"
+                                  ? "bg-stone-700 dark:bg-indigo-700 text-white opacity-75 cursor-wait"
+                                  : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white"
                             }`}
                           >
                             {isApplied ? (
@@ -496,10 +496,10 @@ const DashboardOverview = ({ onNavigate }) => {
                 })
               ) : (
                 <div className="text-center py-10 px-4">
-                  <p className="font-serif text-lg text-stone-900 mb-1">
+                  <p className="font-serif text-lg text-on-surface mb-1">
                     No open roles right now
                   </p>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-on-surface-variant">
                     Check back soon for new listings from verified employers.
                   </p>
                 </div>
@@ -511,10 +511,10 @@ const DashboardOverview = ({ onNavigate }) => {
         {/* Quick Actions */}
         <section className="space-y-4">
           <div className="space-y-0.5">
-            <h2 className="text-xl font-serif font-normal text-stone-900">
+            <h2 className="text-xl font-serif font-normal text-on-surface">
               Quick Actions
             </h2>
-            <p className="text-xs text-stone-500 font-sans">
+            <p className="text-xs text-on-surface-variant font-sans">
               Keep your profile and search preferences sharp
             </p>
           </div>
@@ -523,64 +523,64 @@ const DashboardOverview = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate?.("profile")}
-              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+              className="flex items-center justify-between p-5 bg-surface-bright rounded-2xl border border-line shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
             >
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                  <h3 className="font-serif text-lg text-on-surface group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     Update Profile & Resume
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-xs text-on-surface-variant mt-0.5">
                     Keep skills, experience, and CV current
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="w-4 h-4 text-on-surface-variant group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate?.("interviews")}
-              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+              className="flex items-center justify-between p-5 bg-surface-bright rounded-2xl border border-line shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
             >
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                  <h3 className="font-serif text-lg text-on-surface group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     Upcoming Interviews
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-xs text-on-surface-variant mt-0.5">
                     Review scheduled dates and notes
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="w-4 h-4 text-on-surface-variant group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate?.("settings")}
-              className="flex items-center justify-between p-5 bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
+              className="flex items-center justify-between p-5 bg-surface-bright rounded-2xl border border-line shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all text-left group"
             >
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+                <div className="p-3 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg text-stone-900 group-hover:text-indigo-700 transition-colors">
+                  <h3 className="font-serif text-lg text-on-surface group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     Search Preferences
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-xs text-on-surface-variant mt-0.5">
                     Manage alerts, privacy, and account
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="w-4 h-4 text-on-surface-variant group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </button>
           </div>
         </section>

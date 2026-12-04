@@ -69,29 +69,29 @@ const UserProfileCorner = () => {
     <div className="absolute top-4 right-6 z-50">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 rounded-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        className="flex items-center gap-2 p-1 rounded-full bg-surface-bright border border-line shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
       >
         <div className="relative shrink-0">
           <img
             src={getProfilePictureUrl()}
             alt={`${user.name}'s profile`}
-            className="h-8 w-8 rounded-full object-cover border-2 border-white"
+            className="h-8 w-8 rounded-full object-cover border-2 border-surface-bright"
             onError={(e) => {
               e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.name) + "&background=ef4444&color=fff&size=100";
             }}
           />
-          <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-white"></div>
+          <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-surface-bright"></div>
         </div>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-xl shadow-lg p-4 z-50 transform opacity-100 scale-100 transition-all origin-top-right">
-          <div className="flex flex-col gap-1 border-b border-gray-100 pb-3 mb-1">
-            <p className="text-base font-bold text-gray-900 truncate">{user.name}</p>
-            <p className="text-sm text-gray-500 truncate">{user.email}</p>
+        <div className="absolute right-0 mt-2 w-56 bg-surface-bright border border-line rounded-xl shadow-lg p-4 z-50 transform opacity-100 scale-100 transition-all origin-top-right">
+          <div className="flex flex-col gap-1 border-b border-line pb-3 mb-1">
+            <p className="text-base font-bold text-on-surface truncate">{user.name}</p>
+            <p className="text-sm text-on-surface-variant truncate">{user.email}</p>
           </div>
           <div className="pt-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block">
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-1 rounded inline-block">
               {user.userType}
             </p>
           </div>

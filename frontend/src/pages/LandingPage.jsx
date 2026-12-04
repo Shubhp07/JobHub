@@ -8,8 +8,8 @@ const HERO_IMG =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuC2yU1kz4FibSfGO1eWp7Rfc_Sd65Gr5cVrUqsk4m-84RHlwCXlr0Y9tw-dd3MRc6CCgsb-O7z3UGUROyFRtDYOayvxyMhtEnjyzUIHYBg6VRgvl3vcluG7GsAg7EUVWjPSmLAEmjw-PrlMDb3UaJV35JKl9KSiOUP91FzuBQzex3ynCkX5T5TWQLoisMJLnyj6JpmXWkDVJftfTpWGMeoiXPpPu9qdq58TFG-Bakfe';
 
 const PAGE_SIZE = 6;
-const EQ_GREEN = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-const EQ_GRAY = 'bg-stone-100 text-stone-700 border-transparent';
+const EQ_GREEN = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+const EQ_GRAY = 'bg-surface-variant text-on-surface-variant border-transparent';
 
 const NAV_LINKS = [
   ['Jobs', '#roles-section'],
@@ -37,8 +37,8 @@ const STACK_ENTER = { y: -16, scale: 0.9 };
 
 function FooterMeta({ meta }) {
   if (meta.type === 'recruiter') return <><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" /><span className="truncate">{meta.text}</span></>;
-  if (meta.type === 'badge') return <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">{meta.text}</span>;
-  if (meta.type === 'icon') return <div className="flex items-center gap-1"><span className="material-symbols-outlined text-xs text-stone-400" aria-hidden="true">{meta.icon}</span><span>{meta.text}</span></div>;
+  if (meta.type === 'badge') return <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-mono text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">{meta.text}</span>;
+  if (meta.type === 'icon') return <div className="flex items-center gap-1"><span className="material-symbols-outlined text-xs text-on-surface-variant" aria-hidden="true">{meta.icon}</span><span>{meta.text}</span></div>;
   if (meta.type === 'dot') return <div className="flex items-center gap-1"><span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} /><span>{meta.text}</span></div>;
   return <span className="truncate">{meta.text}</span>;
 }
@@ -57,12 +57,12 @@ function RoleCardBody({ job, interactive, isBookmarked, onToggleBookmark }) {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-stone-900 truncate">{job.company}</span>
+              <span className="text-sm font-bold text-on-surface truncate">{job.company}</span>
               {job.verified && (
                 <span className="material-symbols-outlined text-sm text-emerald-500" aria-label="Verified" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
               )}
             </div>
-            <span className="text-[11px] text-stone-400 font-medium">Posted {job.timeAgo}</span>
+            <span className="text-[11px] text-on-surface-variant font-medium">Posted {job.timeAgo}</span>
           </div>
         </div>
 
@@ -71,7 +71,7 @@ function RoleCardBody({ job, interactive, isBookmarked, onToggleBookmark }) {
             type="button"
             aria-label={isBookmarked ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
             aria-pressed={isBookmarked}
-            className={`p-2 rounded-full transition-colors shrink-0 ${isBookmarked ? 'bg-indigo-50 text-indigo-600' : 'text-stone-300 hover:text-stone-600 hover:bg-stone-100'}`}
+            className={`p-2 rounded-full transition-colors shrink-0 ${isBookmarked ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'}`}
             onClick={() => onToggleBookmark(job.id)}
           >
             <span className="material-symbols-outlined text-lg" style={isBookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}>bookmark</span>
@@ -81,22 +81,22 @@ function RoleCardBody({ job, interactive, isBookmarked, onToggleBookmark }) {
 
       {/* Title + meta */}
       <div className="space-y-1.5">
-        <h3 className="font-serif text-xl sm:text-2xl font-normal text-stone-900 tracking-tight leading-snug line-clamp-2">{job.title}</h3>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
+        <h3 className="font-serif text-xl sm:text-2xl font-normal text-on-surface tracking-tight leading-snug line-clamp-2">{job.title}</h3>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
           <span className="inline-flex items-center gap-1">
-            <span className="material-symbols-outlined text-sm text-stone-400" aria-hidden="true">{job.location.includes('Hybrid') ? 'apartment' : 'public'}</span>
+            <span className="material-symbols-outlined text-sm text-on-surface-variant" aria-hidden="true">{job.location.includes('Hybrid') ? 'apartment' : 'public'}</span>
             {job.location}
           </span>
-          <span className="w-1 h-1 rounded-full bg-stone-300" aria-hidden="true" />
+          <span className="w-1 h-1 rounded-full bg-line" aria-hidden="true" />
           <span>{MODE_LABEL[job.mode]}</span>
         </div>
       </div>
 
       {/* Compensation */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 border border-stone-100 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface border border-line px-4 py-3">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-0.5">Compensation</div>
-          <div className="font-serif text-2xl text-stone-900 leading-none">{job.salaryText}</div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-on-surface-variant mb-0.5">Compensation</div>
+          <div className="font-serif text-2xl text-on-surface leading-none">{job.salaryText}</div>
         </div>
         <span className={`font-mono text-[10px] px-2.5 py-1 rounded-full font-semibold border ${job.equityStyle}`}>{job.equityText}</span>
       </div>
@@ -104,16 +104,16 @@ function RoleCardBody({ job, interactive, isBookmarked, onToggleBookmark }) {
       {/* Tags */}
       <div className="flex flex-wrap gap-1.5">
         {job.tags.slice(0, 3).map((tag) => (
-          <span key={tag.name} className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${tag.type === 'badge' ? 'bg-indigo-50 text-indigo-600 border border-indigo-100' : 'bg-stone-100 text-stone-600 font-mono'}`}>
+          <span key={tag.name} className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${tag.type === 'badge' ? 'bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800' : 'bg-surface-variant text-on-surface-variant font-mono'}`}>
             {tag.name}
           </span>
         ))}
       </div>
 
       {/* Footer */}
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-stone-100 pt-3">
-        <div className="flex items-center gap-1.5 text-[11px] text-stone-500 min-w-0"><FooterMeta meta={job.footerMeta} /></div>
-        <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+        <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant min-w-0"><FooterMeta meta={job.footerMeta} /></div>
+        <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 text-[11px] font-semibold">
           <span className="relative flex w-1.5 h-1.5">
             <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -161,7 +161,7 @@ function RoleStack({ jobs, bookmarkedJobs, onToggleBookmark }) {
               transition={reduce ? { duration: 0 } : { type: 'spring', duration: 1, bounce: 0 }}
               style={{ zIndex: 3 - index, left: '50%', x: '-50%', bottom: 0 }}
               aria-hidden={index > 0}
-              className={`absolute h-[330px] w-[min(92vw,512px)] overflow-hidden rounded-t-3xl border-x border-t border-stone-200 bg-white shadow-xl will-change-transform ${index > 0 ? 'pointer-events-none' : ''}`}
+              className={`absolute h-[330px] w-[min(92vw,512px)] overflow-hidden rounded-t-3xl border-x border-t border-line bg-surface-bright shadow-xl will-change-transform ${index > 0 ? 'pointer-events-none' : ''}`}
             >
               <div className="h-1 w-full" style={{ background: job.logoBg }} />
               <RoleCardBody
@@ -333,7 +333,7 @@ function HeroQA() {
 
           <div
             key={`a${i}`}
-            className="anim-fade-up self-start max-w-[88%] sm:max-w-[80%] flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-white text-stone-700 text-xs sm:text-sm leading-snug shadow-2xl"
+            className="anim-fade-up self-start max-w-[88%] sm:max-w-[80%] flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-surface-bright text-on-surface border border-line text-xs sm:text-sm leading-snug shadow-2xl"
             style={{ animationDelay: '0.6s' }}
           >
             <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
@@ -341,7 +341,7 @@ function HeroQA() {
               <p>{s.a}</p>
               <a
                 href={s.href}
-                className="pointer-events-auto inline-block mt-2 font-semibold text-emerald-700 hover:text-emerald-900"
+                className="pointer-events-auto inline-block mt-2 font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300"
               >
                 See how
               </a>
@@ -539,7 +539,7 @@ function useScrollReveal(threshold = 0.15) {
 
 /* ─── Small shared pieces ───────────────────────────────────────────────── */
 const H2 = ({ children, className = '' }) => (
-  <h2 className={`font-serif text-3xl sm:text-4xl font-normal tracking-tight text-stone-900 ${className}`}>{children}</h2>
+  <h2 className={`font-serif text-3xl sm:text-4xl font-normal tracking-tight text-on-surface ${className}`}>{children}</h2>
 );
 
 const NavLink = ({ href, className, children, onClick }) =>
@@ -553,11 +553,11 @@ const NavLink = ({ href, className, children, onClick }) =>
 function Logo({ className = '' }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <svg className="w-6 h-6 text-stone-900" viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg className="w-6 h-6 text-on-surface" viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 13l7-7 7 7" stroke="currentColor" />
-        <path d="M5 19.5l7-7 7 7" className="stroke-indigo-600" />
+        <path d="M5 19.5l7-7 7 7" className="stroke-indigo-600 dark:stroke-indigo-400" />
       </svg>
-      <span className="text-xl font-medium tracking-tight leading-none text-stone-900">JobHub</span>
+      <span className="text-xl font-medium tracking-tight leading-none text-on-surface">JobHub</span>
     </span>
   );
 }
@@ -667,7 +667,9 @@ const LandingPage = () => {
     .card-hover { transition: transform 0.2s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease; }
     .card-hover:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.12); }
     .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .dark .glass { background: rgba(19,43,54,0.88); }
     .stat-gradient { background: linear-gradient(135deg, #f8fafc 0%, #fff 100%); }
+    .dark .stat-gradient { background: linear-gradient(135deg, #0e232d 0%, #132b36 100%); }
 
     .reveal { opacity:0; transform:translateY(32px); transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1); }
     .reveal.visible { opacity:1; transform:translateY(0); }
@@ -691,12 +693,12 @@ const LandingPage = () => {
   ];
 
   return (
-    <div className="bg-[#FAF8F5] font-sans text-stone-900 antialiased selection:bg-indigo-100 min-h-screen overflow-x-clip">
+    <div className="bg-surface font-sans text-on-surface antialiased selection:bg-indigo-100 dark:selection:bg-indigo-900 min-h-screen overflow-x-clip">
       <style>{globalStyles}</style>
 
       {/* Toast */}
       {toastMessage && (
-        <div role="status" className="fixed bottom-6 right-6 z-[100] bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm border border-stone-700 anim-scale-in">
+        <div role="status" className="fixed bottom-6 right-6 z-[100] bg-stone-900 dark:bg-surface-bright text-white dark:text-on-surface px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm border border-stone-700 dark:border-line anim-scale-in">
           <span className="material-symbols-outlined text-emerald-400 text-lg">check_circle</span>
           <span>{toastMessage}</span>
         </div>
@@ -704,7 +706,7 @@ const LandingPage = () => {
 
       {/* ── Header ── */}
       <header
-        className={`absolute top-0 left-0 right-0 z-50 border-b ${menuOpen ? 'glass border-stone-200/50' : 'bg-transparent border-transparent'
+        className={`absolute top-0 left-0 right-0 z-50 border-b ${menuOpen ? 'glass border-line' : 'bg-transparent border-transparent'
           }`}
       >
         <div className="h-16 max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -714,20 +716,20 @@ const LandingPage = () => {
             </Link>
             <nav className="hidden md:flex items-center gap-7" aria-label="Main">
               {NAV_LINKS.map(([label, href]) => (
-                <a key={label} href={href} className="text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">{label}</a>
+                <a key={label} href={href} className="text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">{label}</a>
               ))}
             </nav>
           </div>
           <div className="flex items-center gap-3">
-            <Link className="hidden sm:inline-block px-4 py-1.5 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors" to="/login">
+            <Link className="hidden sm:inline-block px-4 py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors" to="/login">
               Log in
             </Link>
-            <Link className="px-4 py-2 text-sm font-semibold bg-stone-900 text-white rounded-full hover:bg-indigo-700 transition-colors" to="/signin">
+            <Link className="px-4 py-2 text-sm font-semibold bg-stone-900 dark:bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition-colors" to="/signin">
               Sign up free
             </Link>
             <button
               type="button"
-              className="md:hidden p-2 -mr-2 rounded-full text-stone-700 hover:bg-stone-100"
+              className="md:hidden p-2 -mr-2 rounded-full text-on-surface hover:bg-surface-variant"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
@@ -738,13 +740,13 @@ const LandingPage = () => {
         </div>
 
         {menuOpen && (
-          <nav className="md:hidden border-t border-stone-200/60 py-2 flex flex-col bg-white/95" aria-label="Mobile">
+          <nav className="md:hidden border-t border-line py-2 flex flex-col bg-surface-bright/95" aria-label="Mobile">
             {[...NAV_LINKS, ['Log in', '/login']].map(([label, href]) => (
               <NavLink
                 key={label}
                 href={href}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-sm font-medium text-stone-700 border-b border-stone-100 last:border-0"
+                className="py-3 text-sm font-medium text-on-surface border-b border-line last:border-0"
               >
                 {label}
               </NavLink>
@@ -760,21 +762,21 @@ const LandingPage = () => {
 
           <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-10 relative z-10">
             <h1
-              className={`font-serif text-5xl sm:text-6xl lg:text-7xl font-normal text-stone-900 tracking-tight leading-[1.06] text-balance mb-5 ${heroLoaded ? 'anim-fade-up' : 'opacity-0'}`}
+              className={`font-serif text-5xl sm:text-6xl lg:text-7xl font-normal text-on-surface tracking-tight leading-[1.06] text-balance mb-5 ${heroLoaded ? 'anim-fade-up' : 'opacity-0'}`}
               style={{ animationDelay: '0.1s' }}
             >
               Every dream role,{' '}
-              <span className="text-indigo-600 italic font-light">discovered</span>
+              <span className="text-indigo-600 dark:text-indigo-400 italic font-light">discovered</span>
               {' '}with clarity.
             </h1>
 
             <p
-              className={`font-sans text-stone-600 text-lg sm:text-xl leading-relaxed text-balance max-w-2xl font-normal mb-8 ${heroLoaded ? 'anim-fade-up' : 'opacity-0'}`}
+              className={`font-sans text-on-surface-variant text-lg sm:text-xl leading-relaxed text-balance max-w-2xl font-normal mb-8 ${heroLoaded ? 'anim-fade-up' : 'opacity-0'}`}
               style={{ animationDelay: '0.22s' }}
             >
               A calm career platform for engineers, designers, and leaders.
               Salaries up front, direct chat with hiring teams, and{' '}
-              <span className="font-semibold text-stone-900">zero ghosting.</span>
+              <span className="font-semibold text-on-surface">zero ghosting.</span>
             </p>
 
             <div
@@ -782,14 +784,14 @@ const LandingPage = () => {
               style={{ animationDelay: '0.34s' }}
             >
               <a
-                className="group px-7 py-3 rounded-full bg-stone-900 text-stone-50 font-semibold text-sm hover:bg-indigo-700 transition-colors active:scale-[0.97] flex items-center gap-2"
+                className="group px-7 py-3 rounded-full bg-stone-900 dark:bg-indigo-600 text-stone-50 font-semibold text-sm hover:bg-indigo-700 transition-colors active:scale-[0.97] flex items-center gap-2"
                 href="#roles-section"
               >
                 Explore open roles
                 <span className="material-symbols-outlined text-sm group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
               </a>
               <Link
-                className="px-6 py-3 rounded-full border-2 border-stone-200 text-stone-700 font-semibold text-sm hover:border-stone-900 hover:text-stone-900 transition-colors"
+                className="px-6 py-3 rounded-full border-2 border-line text-on-surface font-semibold text-sm hover:border-on-surface transition-colors"
                 to="/signin"
               >
                 Post a role
@@ -802,7 +804,7 @@ const LandingPage = () => {
             className={`relative w-full max-w-6xl mx-auto ${heroLoaded ? 'anim-scale-in' : 'opacity-0'}`}
             style={{ animationDelay: '0.45s' }}
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 h-[360px] sm:h-[420px] lg:h-[460px]">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-line h-[360px] sm:h-[420px] lg:h-[460px]">
               <img
                 alt="Sunrise over a mountain ridge"
                 className="w-full h-full object-cover object-center saturate-[1.08] brightness-[0.96]"
@@ -818,52 +820,52 @@ const LandingPage = () => {
             {/* ── Search dock ── */}
             <div className="relative -mt-14 max-w-4xl mx-auto px-4 z-20">
               <form
-                className="glass rounded-2xl sm:rounded-full shadow-2xl border border-stone-200/80 p-2 sm:p-2.5 flex flex-col sm:flex-row items-center gap-2"
+                className="glass rounded-2xl sm:rounded-full shadow-2xl border border-line p-2 sm:p-2.5 flex flex-col sm:flex-row items-center gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   document.getElementById('roles-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
-                <div className="w-full sm:flex-1 flex items-center gap-3 px-4 py-2.5 rounded-full hover:bg-stone-50 transition-colors">
+                <div className="w-full sm:flex-1 flex items-center gap-3 px-4 py-2.5 rounded-full hover:bg-surface-variant/50 transition-colors">
                   <span className="material-symbols-outlined text-indigo-400 text-xl" aria-hidden="true">search</span>
                   <input
                     aria-label="Role, keyword, or tech stack"
-                    className="w-full !bg-transparent text-sm !text-stone-900 placeholder:text-stone-400 focus:outline-none font-medium !border-none !ring-0"
+                    className="w-full !bg-transparent text-sm !text-on-surface placeholder:text-on-surface-variant focus:outline-none font-medium !border-none !ring-0"
                     placeholder="Role, keyword, or tech stack..."
                     type="text"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
                   />
                 </div>
-                <div className="hidden sm:block h-6 w-px bg-stone-200" />
-                <div className="w-full sm:flex-1 flex items-center gap-3 px-4 py-2.5 rounded-full hover:bg-stone-50 transition-colors">
+                <div className="hidden sm:block h-6 w-px bg-line" />
+                <div className="w-full sm:flex-1 flex items-center gap-3 px-4 py-2.5 rounded-full hover:bg-surface-variant/50 transition-colors">
                   <span className="material-symbols-outlined text-indigo-400 text-xl" aria-hidden="true">location_on</span>
                   <input
                     aria-label="Location"
-                    className="w-full !bg-transparent text-sm !text-stone-900 placeholder:text-stone-400 focus:outline-none font-medium !border-none !ring-0"
+                    className="w-full !bg-transparent text-sm !text-on-surface placeholder:text-on-surface-variant focus:outline-none font-medium !border-none !ring-0"
                     placeholder="Location or Remote..."
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                   />
                 </div>
-                <div className="hidden sm:block h-6 w-px bg-stone-200" />
-                <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-2 rounded-full hover:bg-stone-50 transition-colors">
+                <div className="hidden sm:block h-6 w-px bg-line" />
+                <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-2 rounded-full hover:bg-surface-variant/50 transition-colors">
                   <span className="material-symbols-outlined text-indigo-400 text-lg" aria-hidden="true">work_outline</span>
                   <select
                     aria-label="Job type"
-                    className="!bg-transparent text-sm !text-stone-700 font-medium cursor-pointer focus:outline-none !border-none !ring-0"
+                    className="!bg-transparent text-sm !text-on-surface font-medium cursor-pointer focus:outline-none !border-none !ring-0"
                     value={jobMode}
                     onChange={(e) => setJobMode(e.target.value)}
                   >
-                    <option value="all">All types</option>
-                    <option value="fulltime">Full-time</option>
-                    <option value="contract">Contract</option>
-                    <option value="lead">Fractional / Lead</option>
+                    <option value="all" className="bg-surface-bright text-on-surface">All types</option>
+                    <option value="fulltime" className="bg-surface-bright text-on-surface">Full-time</option>
+                    <option value="contract" className="bg-surface-bright text-on-surface">Contract</option>
+                    <option value="lead" className="bg-surface-bright text-on-surface">Fractional / Lead</option>
                   </select>
                 </div>
                 <button
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-stone-900 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.97] shrink-0"
+                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.97] shrink-0"
                   type="submit"
                 >
                   <span>Search roles</span>
@@ -872,11 +874,11 @@ const LandingPage = () => {
               </form>
 
               <div className="flex flex-wrap items-center justify-center gap-2 mt-4 px-2">
-                <span className="text-[11px] text-stone-400 font-semibold">Trending:</span>
+                <span className="text-[11px] text-on-surface-variant font-semibold">Trending:</span>
                 {['Design Systems', 'Staff Engineer', 'AI / LLM Systems', 'Rust', 'Founding Designer', 'Distributed Systems'].map((chip) => (
                   <button
                     key={chip}
-                    className="px-3 py-1 rounded-full bg-white border border-stone-200 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 text-xs text-stone-600 font-medium transition-colors"
+                    className="px-3 py-1 rounded-full bg-surface-bright border border-line hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs text-on-surface-variant font-medium transition-colors"
                     type="button"
                     onClick={() => {
                       setKeyword(chip);
@@ -896,12 +898,12 @@ const LandingPage = () => {
               <div
                 key={stat.label}
                 ref={stat.ref}
-                className="stat-gradient rounded-2xl border border-stone-200/80 p-5 text-center"
+                className="stat-gradient rounded-2xl border border-line p-5 text-center"
               >
-                <div className="font-serif text-3xl sm:text-4xl font-normal text-stone-900 mb-1 tabular-nums">
+                <div className="font-serif text-3xl sm:text-4xl font-normal text-on-surface mb-1 tabular-nums">
                   {stat.count.toLocaleString()}
                 </div>
-                <div className="text-xs text-stone-500 font-medium">{stat.label}</div>
+                <div className="text-xs text-on-surface-variant font-medium">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -909,7 +911,7 @@ const LandingPage = () => {
 
         {/* ── Logo strip ── */}
         <section id="companies" className="py-14">
-          <p className="text-center text-sm text-stone-500 mb-10">Teams hiring on JobHub right now</p>
+          <p className="text-center text-sm text-on-surface-variant mb-10">Teams hiring on JobHub right now</p>
 
           <div
             className="company-viewport overflow-hidden"
@@ -926,7 +928,7 @@ const LandingPage = () => {
                       <li
                         key={logo.name}
                         aria-label={copy === 0 ? logo.name : undefined}
-                        className="shrink-0 text-stone-400 hover:text-stone-700 transition-colors"
+                        className="shrink-0 text-on-surface-variant hover:text-on-surface transition-colors"
                       >
                         {logo.node}
                       </li>
@@ -951,17 +953,17 @@ const LandingPage = () => {
               {/* Left: steps */}
               <div>
                 <H2 className="mb-3">How JobHub works</H2>
-                <p className="text-sm text-stone-500 leading-relaxed max-w-sm mb-8">
+                <p className="text-sm text-on-surface-variant leading-relaxed max-w-sm mb-8">
                   From profile to offer in four simple steps.
                 </p>
 
-                <div className="border-t border-stone-200">
+                <div className="border-t border-line">
                   {STEPS.map((step, i) => {
                     const isActive = stepsScroll.active === i;
                     return (
-                      <div key={step.title} className="border-b border-stone-200 py-4">
-                        <div className={`flex items-center gap-3 transition-colors duration-300 ${isActive ? 'text-stone-900' : 'text-stone-400 max-md:text-stone-900'}`}>
-                          <span className={`font-mono text-xs ${isActive ? 'text-indigo-600' : ''}`}>0{i + 1}</span>
+                      <div key={step.title} className="border-b border-line py-4">
+                        <div className={`flex items-center gap-3 transition-colors duration-300 ${isActive ? 'text-on-surface' : 'text-on-surface-variant/60 max-md:text-on-surface'}`}>
+                          <span className={`font-mono text-xs ${isActive ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>0{i + 1}</span>
                           <span className="text-sm font-medium">{step.title}</span>
                         </div>
                         {/* Mobile: always expanded. Desktop: only the active step */}
@@ -971,7 +973,7 @@ const LandingPage = () => {
                             : 'md:grid-rows-[0fr] md:opacity-0 max-md:grid-rows-[1fr] max-md:opacity-100 max-md:mt-3'
                             }`}
                         >
-                          <p className="overflow-hidden text-sm text-stone-500 leading-relaxed max-w-sm pl-8">{step.desc}</p>
+                          <p className="overflow-hidden text-sm text-on-surface-variant leading-relaxed max-w-sm pl-8">{step.desc}</p>
                         </div>
                       </div>
                     );
@@ -980,19 +982,19 @@ const LandingPage = () => {
               </div>
 
               {/* Right: pinned visual (desktop only) */}
-              <div className="hidden md:flex relative h-[420px] lg:h-[460px] rounded-3xl overflow-hidden border border-stone-200/80 shadow-xl bg-gradient-to-br from-indigo-100 via-amber-50 to-stone-200 items-center justify-center">
+              <div className="hidden md:flex relative h-[420px] lg:h-[460px] rounded-3xl overflow-hidden border border-line shadow-xl bg-gradient-to-br from-indigo-100 via-amber-50 to-stone-200 dark:from-indigo-950 dark:via-spencePrimary dark:to-spenceDarker items-center justify-center">
                 <div
                   key={stepsScroll.active}
-                  className="anim-scale-in bg-white rounded-2xl shadow-2xl border border-stone-200/80 p-6 w-[78%] max-w-xs text-center space-y-3"
+                  className="anim-scale-in bg-surface-bright rounded-2xl shadow-2xl border border-line p-6 w-[78%] max-w-xs text-center space-y-3"
                 >
-                  <div className="w-11 h-11 mx-auto rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <div className="w-11 h-11 mx-auto rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                     <span className="material-symbols-outlined">{STEPS[stepsScroll.active].icon}</span>
                   </div>
-                  <div className="font-serif text-lg text-stone-900">{STEPS[stepsScroll.active].title}</div>
-                  <span className="inline-block font-mono text-[10px] px-2.5 py-1 rounded-full font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                  <div className="font-serif text-lg text-on-surface">{STEPS[stepsScroll.active].title}</div>
+                  <span className="inline-block font-mono text-[10px] px-2.5 py-1 rounded-full font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
                     {STEPS[stepsScroll.active].chip}
                   </span>
-                  <div className="text-[11px] text-stone-400 font-mono">{stepsScroll.active + 1} / {STEPS.length}</div>
+                  <div className="text-[11px] text-on-surface-variant font-mono">{stepsScroll.active + 1} / {STEPS.length}</div>
                 </div>
               </div>
 
@@ -1009,17 +1011,17 @@ const LandingPage = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="space-y-2">
               <H2>Featured roles</H2>
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-on-surface-variant">
                 {filteredJobs.length} {filteredJobs.length === 1 ? 'role' : 'roles'} · Sample listings for demo purposes
               </p>
             </div>
           </div>
 
           {filteredJobs.length === 0 && (
-            <div className="text-center py-16 text-sm text-stone-500">
+            <div className="text-center py-16 text-sm text-on-surface-variant">
               No roles match your filters.{' '}
               <button
-                className="text-indigo-600 font-medium hover:underline"
+                className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
                 onClick={() => { setKeyword(''); setLocation(''); setJobMode('all'); }}
               >
                 Clear filters
@@ -1045,7 +1047,7 @@ const LandingPage = () => {
                   return (
                     <div
                       key={job.id}
-                      className="group flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-white border border-stone-200/80 hover:border-indigo-200 hover:shadow-sm transition-all cursor-pointer"
+                      className="group flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-surface-bright border border-line hover:border-indigo-400/50 hover:shadow-sm transition-all cursor-pointer"
                     >
                       {/* Logo */}
                       <div
@@ -1058,18 +1060,18 @@ const LandingPage = () => {
                       {/* Text */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1.5 min-w-0">
-                          <span className="text-xs font-semibold text-stone-500 truncate">{job.company}</span>
+                          <span className="text-xs font-semibold text-on-surface-variant truncate">{job.company}</span>
                           {job.verified && (
                             <span className="material-symbols-outlined text-[11px] text-emerald-500 shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                           )}
                         </div>
-                        <p className="text-sm font-medium text-stone-800 truncate leading-snug mt-0.5 group-hover:text-indigo-700 transition-colors">
+                        <p className="text-sm font-medium text-on-surface truncate leading-snug mt-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {job.title}
                         </p>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="font-mono text-[10px] text-stone-400">{job.salaryText}</span>
-                          <span className="w-1 h-1 rounded-full bg-stone-300" aria-hidden="true" />
-                          <span className="text-[10px] text-stone-400">{MODE_LABEL[job.mode]}</span>
+                          <span className="font-mono text-[10px] text-on-surface-variant">{job.salaryText}</span>
+                          <span className="w-1 h-1 rounded-full bg-line" aria-hidden="true" />
+                          <span className="text-[10px] text-on-surface-variant">{MODE_LABEL[job.mode]}</span>
                         </div>
                       </div>
 
@@ -1079,12 +1081,12 @@ const LandingPage = () => {
                           type="button"
                           aria-label={bookmarked ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
                           aria-pressed={bookmarked}
-                          className={`p-1.5 rounded-full transition-colors ${bookmarked ? 'bg-indigo-50 text-indigo-600' : 'text-stone-300 hover:text-stone-500 hover:bg-stone-100'}`}
+                          className={`p-1.5 rounded-full transition-colors ${bookmarked ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'}`}
                           onClick={() => toggleBookmark(job.id)}
                         >
                           <span className="material-symbols-outlined text-sm" style={bookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}>bookmark</span>
                         </button>
-                        <span className="font-mono text-[9px] text-stone-300 tabular-nums">{idx + 1}/{filteredJobs.length}</span>
+                        <span className="font-mono text-[9px] text-on-surface-variant tabular-nums">{idx + 1}/{filteredJobs.length}</span>
                       </div>
                     </div>
                   );
@@ -1099,40 +1101,40 @@ const LandingPage = () => {
           ref={bentoReveal.ref}
           className={`max-w-7xl mx-auto pb-16 reveal ${bentoReveal.visible ? 'visible' : ''}`}
         >
-          <div className="border-t border-stone-200/70 pt-16">
+          <div className="border-t border-line pt-16">
             <div className="text-center max-w-xl mx-auto mb-12 space-y-3">
               <H2>Built to end the recruitment black hole</H2>
-              <p className="text-sm text-stone-500 leading-relaxed">We rebuilt the hiring experience from the candidate's perspective.</p>
+              <p className="text-sm text-on-surface-variant leading-relaxed">We rebuilt the hiring experience from the candidate's perspective.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 {
-                  icon: 'verified_user', title: 'Transparent by default', iconBg: 'bg-indigo-50 text-indigo-600',
+                  icon: 'verified_user', title: 'Transparent by default', iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
                   desc: 'Every listing shows its salary band and equity up front, so you can compare roles before you apply.',
-                  footer: <div className="flex items-center gap-2 font-mono text-[11px] text-stone-900 font-semibold"><span>Salary on every listing</span><span className="material-symbols-outlined text-sm text-emerald-500" aria-hidden="true">check</span></div>,
+                  footer: <div className="flex items-center gap-2 font-mono text-[11px] text-on-surface font-semibold"><span>Salary on every listing</span><span className="material-symbols-outlined text-sm text-emerald-500" aria-hidden="true">check</span></div>,
                 },
                 {
-                  icon: 'timeline', title: 'Live stage tracking', iconBg: 'bg-emerald-50 text-emerald-600',
+                  icon: 'timeline', title: 'Live stage tracking', iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
                   desc: 'Follow your application across explicit states: Received, Screening, Technical Deep Dive, and Final Offer.',
-                  footer: <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /><span className="h-1 flex-1 bg-emerald-500 rounded" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /><span className="h-1 flex-1 bg-stone-200 rounded" /><span className="w-2.5 h-2.5 rounded-full bg-stone-200" /></div>,
+                  footer: <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /><span className="h-1 flex-1 bg-emerald-500 rounded" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /><span className="h-1 flex-1 bg-line rounded" /><span className="w-2.5 h-2.5 rounded-full bg-line" /></div>,
                 },
                 {
-                  icon: 'forum', title: 'Direct recruiter chat', iconBg: 'bg-amber-50 text-amber-600',
+                  icon: 'forum', title: 'Direct recruiter chat', iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
                   desc: 'Skip ATS keyword parsing. Send questions straight to hiring managers and engineering leads.',
-                  footer: <div className="flex items-center gap-2 font-mono text-[11px] text-stone-900 font-semibold"><span className="w-2 h-2 rounded-full bg-emerald-500" /><span>Median reply: 1.4 hours</span></div>,
+                  footer: <div className="flex items-center gap-2 font-mono text-[11px] text-on-surface font-semibold"><span className="w-2 h-2 rounded-full bg-emerald-500" /><span>Median reply: 1.4 hours</span></div>,
                 },
               ].map((card, i) => (
                 <div
                   key={card.title}
-                  className={`p-6 rounded-2xl bg-white border border-stone-200/80 space-y-4 reveal ${bentoReveal.visible ? 'visible' : ''} reveal-delay-${i + 1}`}
+                  className={`p-6 rounded-2xl bg-surface-bright border border-line space-y-4 reveal ${bentoReveal.visible ? 'visible' : ''} reveal-delay-${i + 1}`}
                 >
                   <div className={`w-10 h-10 rounded-xl ${card.iconBg} flex items-center justify-center`}>
                     <span className="material-symbols-outlined text-2xl" aria-hidden="true">{card.icon}</span>
                   </div>
                   <div>
-                    <h3 className="font-serif text-xl text-stone-900 font-normal mb-1.5">{card.title}</h3>
-                    <p className="text-sm text-stone-500 leading-relaxed">{card.desc}</p>
+                    <h3 className="font-serif text-xl text-on-surface font-normal mb-1.5">{card.title}</h3>
+                    <p className="text-sm text-on-surface-variant leading-relaxed">{card.desc}</p>
                   </div>
                   <div className="pt-2">{card.footer}</div>
                 </div>
@@ -1148,22 +1150,22 @@ const LandingPage = () => {
             <div>
               <div className="flex items-center gap-2 mb-8">
                 <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                <span className="text-sm text-stone-600">From the community</span>
+                <span className="text-sm text-on-surface-variant">From the community</span>
               </div>
 
               <div key={activeReview} className="anim-fade-up relative">
                 <span className="absolute -left-5 top-0 font-serif text-4xl text-indigo-500 leading-none" aria-hidden="true">“</span>
-                <blockquote className="font-serif text-3xl sm:text-4xl leading-[1.25] text-stone-900 min-h-[180px]">
+                <blockquote className="font-serif text-3xl sm:text-4xl leading-[1.25] text-on-surface min-h-[180px]">
                   {REVIEWS[activeReview].quote}
                 </blockquote>
-                <p className="mt-8 text-sm text-stone-500">
-                  <span className="font-semibold text-stone-900">{REVIEWS[activeReview].name}</span>
+                <p className="mt-8 text-sm text-on-surface-variant">
+                  <span className="font-semibold text-on-surface">{REVIEWS[activeReview].name}</span>
                   {' · '}{REVIEWS[activeReview].role}, {REVIEWS[activeReview].company}
                 </p>
               </div>
             </div>
 
-            <div className="border-t border-stone-200">
+            <div className="border-t border-line">
               {REVIEWS.map((r, i) => {
                 const isActive = i === activeReview;
                 return (
@@ -1172,7 +1174,7 @@ const LandingPage = () => {
                     type="button"
                     onClick={() => setActiveReview(i)}
                     aria-current={isActive}
-                    className={`relative w-full flex items-center gap-3 py-4 border-b border-stone-200 text-left transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-40 hover:opacity-70'}`}
+                    className={`relative w-full flex items-center gap-3 py-4 border-b border-line text-left transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-40 hover:opacity-70'}`}
                   >
                     <div
                       className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
@@ -1181,11 +1183,11 @@ const LandingPage = () => {
                       {r.initials}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-stone-800">{r.name}</div>
-                      <div className="text-xs text-stone-500">{r.company}</div>
+                      <div className="text-sm font-semibold text-on-surface">{r.name}</div>
+                      <div className="text-xs text-on-surface-variant">{r.company}</div>
                     </div>
                     {isActive && (
-                      <span key={activeReview} onAnimationEnd={nextReview} className="absolute bottom-[-1px] left-0 h-px bg-stone-900 anim-progress" />
+                      <span key={activeReview} onAnimationEnd={nextReview} className="absolute bottom-[-1px] left-0 h-px bg-on-surface anim-progress" />
                     )}
                   </button>
                 );
@@ -1197,14 +1199,14 @@ const LandingPage = () => {
 
         {/* ── For employers ── */}
         <section id="employers" className="max-w-7xl mx-auto pb-20">
-          <div className="rounded-3xl bg-white border border-stone-200/80 p-8 sm:p-12 grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+          <div className="rounded-3xl bg-surface-bright border border-line p-8 sm:p-12 grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
             <div className="space-y-4">
               <H2>Hiring? Show the whole offer.</H2>
-              <p className="text-sm text-stone-500 leading-relaxed max-w-md">
+              <p className="text-sm text-on-surface-variant leading-relaxed max-w-md">
                 Candidates trust listings that include pay. Post a role with a salary band and talk to people directly.
               </p>
               <Link
-                className="inline-block px-6 py-3 rounded-full bg-stone-900 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
+                className="inline-block px-6 py-3 rounded-full bg-stone-900 dark:bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
                 to="/signin"
               >
                 Post a role
@@ -1212,7 +1214,7 @@ const LandingPage = () => {
             </div>
             <ul className="space-y-4">
               {EMPLOYER_POINTS.map((point) => (
-                <li key={point} className="flex items-start gap-3 text-sm text-stone-700">
+                <li key={point} className="flex items-start gap-3 text-sm text-on-surface">
                   <span className="material-symbols-outlined text-lg text-emerald-500" aria-hidden="true">check_circle</span>
                   <span>{point}</span>
                 </li>
@@ -1224,14 +1226,14 @@ const LandingPage = () => {
         {/* ── FAQ ── */}
         <section id="faq" className="max-w-3xl mx-auto pb-20">
           <H2 className="text-center mb-10">Questions, answered</H2>
-          <div className="border-t border-stone-200">
+          <div className="border-t border-line">
             {FAQS.map((item) => (
-              <details key={item.q} className="group border-b border-stone-200">
+              <details key={item.q} className="group border-b border-line">
                 <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-sm sm:text-base font-medium text-stone-900">{item.q}</span>
-                  <span className="material-symbols-outlined text-stone-400 transition-transform duration-300 group-open:rotate-180" aria-hidden="true">expand_more</span>
+                  <span className="text-sm sm:text-base font-medium text-on-surface">{item.q}</span>
+                  <span className="material-symbols-outlined text-on-surface-variant transition-transform duration-300 group-open:rotate-180" aria-hidden="true">expand_more</span>
                 </summary>
-                <p className="pb-5 text-sm text-stone-500 leading-relaxed max-w-xl">{item.a}</p>
+                <p className="pb-5 text-sm text-on-surface-variant leading-relaxed max-w-xl">{item.a}</p>
               </details>
             ))}
           </div>
@@ -1242,7 +1244,7 @@ const LandingPage = () => {
           ref={bannerReveal.ref}
           className={`max-w-7xl mx-auto pb-20 reveal ${bannerReveal.visible ? 'visible' : ''}`}
         >
-          <div className="relative overflow-hidden rounded-3xl bg-stone-900 text-stone-100 p-10 sm:p-14 shadow-2xl">
+          <div className="relative overflow-hidden rounded-3xl bg-stone-900 dark:bg-surface-bright dark:border dark:border-line text-stone-100 p-10 sm:p-14 shadow-2xl">
             <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-purple-600/20 blur-3xl pointer-events-none" />
 
@@ -1272,11 +1274,11 @@ const LandingPage = () => {
       </main>
 
       {/* ── Footer ── */}
-      <footer className="w-full bg-white border-t border-stone-200/70 py-12">
+      <footer className="w-full bg-surface-bright border-t border-line py-12">
         <div className="max-w-7xl mx-auto grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
           <div className="space-y-4">
             <Logo className="opacity-80" />
-            <p className="text-xs text-stone-400 max-w-[18rem] leading-relaxed">
+            <p className="text-xs text-on-surface-variant max-w-[18rem] leading-relaxed">
               A portfolio project exploring a more transparent job search. Built with React, Vite, Tailwind CSS, Spring Boot and PostgreSQL.
             </p>
             <a
@@ -1284,7 +1286,7 @@ const LandingPage = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="inline-block text-stone-400 hover:text-stone-800 transition-colors"
+              className="inline-block text-on-surface-variant hover:text-on-surface transition-colors"
             >
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
             </a>
@@ -1292,11 +1294,11 @@ const LandingPage = () => {
 
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title}>
-              <div className="text-xs font-semibold text-stone-900 mb-4">{col.title}</div>
+              <div className="text-xs font-semibold text-on-surface mb-4">{col.title}</div>
               <ul className="space-y-2.5">
                 {col.links.map(([label, href]) => (
                   <li key={label}>
-                    <NavLink href={href} className="text-xs text-stone-500 hover:text-stone-900 transition-colors">{label}</NavLink>
+                    <NavLink href={href} className="text-xs text-on-surface-variant hover:text-on-surface transition-colors">{label}</NavLink>
                   </li>
                 ))}
               </ul>
@@ -1304,8 +1306,8 @@ const LandingPage = () => {
           ))}
         </div>
 
-        <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-stone-100">
-          <span className="text-xs text-stone-400">© 2026 JobHub</span>
+        <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-line">
+          <span className="text-xs text-on-surface-variant">© 2026 JobHub</span>
         </div>
       </footer>
     </div>

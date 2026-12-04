@@ -65,7 +65,7 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="flex h-screen bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-indigo-100 overflow-hidden">
+    <div className="flex h-screen bg-surface text-on-surface font-sans antialiased selection:bg-indigo-100 dark:selection:bg-indigo-900 overflow-hidden">
       <Sidebar
         isAdmin={isAdmin}
         isEmployer={isEmployer}

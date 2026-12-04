@@ -3,9 +3,9 @@ import { X } from "lucide-react";
 import { updateAdminUser } from "../../api/admin";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all";
+  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all";
 
-const LABEL_CLS = "block text-xs font-semibold text-stone-700 mb-1.5";
+const LABEL_CLS = "block text-xs font-semibold text-on-surface-variant mb-1.5";
 
 const AdminUserEditModal = ({ user, currentAdminEmail, onClose, onSaved }) => {
   const [formData, setFormData] = useState({
@@ -102,28 +102,28 @@ const AdminUserEditModal = ({ user, currentAdminEmail, onClose, onSaved }) => {
     >
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8 shadow-2xl text-stone-900"
+        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface-bright p-6 sm:p-8 shadow-2xl text-on-surface"
         noValidate
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 p-2 rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="mb-6 pr-8">
-          <h2 className="text-2xl font-serif font-normal text-stone-900">Edit User</h2>
-          <p className="text-xs text-stone-500 mt-1">
+          <h2 className="text-2xl font-serif font-normal text-on-surface">Edit User</h2>
+          <p className="text-xs text-on-surface-variant mt-1">
             User ID #{user.id} • Joined{" "}
             {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "N/A"}
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-700 text-xs font-medium" role="alert">
+          <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-rose-700 dark:text-rose-300 text-xs font-medium" role="alert">
             {error}
           </div>
         )}
@@ -190,7 +190,7 @@ const AdminUserEditModal = ({ user, currentAdminEmail, onClose, onSaved }) => {
                 value={formData.userType}
                 onChange={handleChange}
                 disabled={loading || isSelf}
-                className={`${INPUT_CLS} ${isSelf ? "bg-stone-100 cursor-not-allowed" : ""}`}
+                className={`${INPUT_CLS} ${isSelf ? "bg-surface-variant cursor-not-allowed opacity-70" : ""}`}
               >
                 <option value="JOBSEEKER">Job Seeker</option>
                 <option value="EMPLOYER">Employer</option>
@@ -282,50 +282,50 @@ const AdminUserEditModal = ({ user, currentAdminEmail, onClose, onSaved }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-stone-200/70 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-line cursor-pointer">
               <input
                 type="checkbox"
                 name="isActive"
                 checked={formData.isActive}
                 onChange={handleChange}
                 disabled={loading || isSelf}
-                className="w-4 h-4 text-indigo-600 rounded border-stone-300"
+                className="w-4 h-4 text-indigo-600 rounded border-line bg-surface-bright"
               />
-              <span className="text-xs font-medium text-stone-700">Active</span>
+              <span className="text-xs font-medium text-on-surface">Active</span>
             </label>
 
-            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-stone-200/70 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-line cursor-pointer">
               <input
                 type="checkbox"
                 name="enabled"
                 checked={formData.enabled}
                 onChange={handleChange}
                 disabled={loading || isSelf}
-                className="w-4 h-4 text-indigo-600 rounded border-stone-300"
+                className="w-4 h-4 text-indigo-600 rounded border-line bg-surface-bright"
               />
-              <span className="text-xs font-medium text-stone-700">Enabled</span>
+              <span className="text-xs font-medium text-on-surface">Enabled</span>
             </label>
 
-            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-stone-200/70 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-line cursor-pointer">
               <input
                 type="checkbox"
                 name="emailVerified"
                 checked={formData.emailVerified}
                 onChange={handleChange}
                 disabled={loading}
-                className="w-4 h-4 text-indigo-600 rounded border-stone-300"
+                className="w-4 h-4 text-indigo-600 rounded border-line bg-surface-bright"
               />
-              <span className="text-xs font-medium text-stone-700">Email Verified</span>
+              <span className="text-xs font-medium text-on-surface">Email Verified</span>
             </label>
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 pt-5 mt-6 border-t border-stone-100">
+        <div className="flex justify-end gap-3 pt-5 mt-6 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 text-xs font-semibold transition-all"
+            className="px-5 py-2 rounded-full bg-surface-bright border border-line text-on-surface hover:bg-surface-variant text-xs font-semibold transition-all"
           >
             Cancel
           </button>
@@ -333,7 +333,7 @@ const AdminUserEditModal = ({ user, currentAdminEmail, onClose, onSaved }) => {
             type="submit"
             disabled={loading}
             className={`px-6 py-2 rounded-full text-white text-xs font-semibold transition-all shadow-sm ${
-              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 hover:bg-indigo-700"
+              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700"
             }`}
           >
             {loading ? "Saving..." : "Save Changes"}

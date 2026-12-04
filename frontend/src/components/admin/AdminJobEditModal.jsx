@@ -3,9 +3,9 @@ import { X } from "lucide-react";
 import { updateAdminJob } from "../../api/admin";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all";
+  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all";
 
-const LABEL_CLS = "block text-xs font-semibold text-stone-700 mb-1.5";
+const LABEL_CLS = "block text-xs font-semibold text-on-surface-variant mb-1.5";
 
 const AdminJobEditModal = ({ job, onClose, onSaved }) => {
   const [formData, setFormData] = useState({
@@ -109,27 +109,27 @@ const AdminJobEditModal = ({ job, onClose, onSaved }) => {
     >
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8 shadow-2xl text-stone-900"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-line bg-surface-bright p-6 sm:p-8 shadow-2xl text-on-surface"
         noValidate
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 p-2 rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="mb-6 pr-8">
-          <h2 className="text-2xl font-serif font-normal text-stone-900">Edit Job Listing</h2>
-          <p className="text-xs text-stone-500 mt-1">
+          <h2 className="text-2xl font-serif font-normal text-on-surface">Edit Job Listing</h2>
+          <p className="text-xs text-on-surface-variant mt-1">
             Job ID #{job.id} {job.employerName ? `• Posted by ${job.employerName}` : ""}
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-700 text-xs font-medium" role="alert">
+          <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-rose-700 dark:text-rose-300 text-xs font-medium" role="alert">
             {error}
           </div>
         )}
@@ -345,12 +345,12 @@ const AdminJobEditModal = ({ job, onClose, onSaved }) => {
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 pt-5 mt-6 border-t border-stone-100">
+        <div className="flex justify-end gap-3 pt-5 mt-6 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 text-xs font-semibold transition-all"
+            className="px-5 py-2 rounded-full bg-surface-bright border border-line text-on-surface hover:bg-surface-variant text-xs font-semibold transition-all"
           >
             Cancel
           </button>
@@ -358,7 +358,7 @@ const AdminJobEditModal = ({ job, onClose, onSaved }) => {
             type="submit"
             disabled={loading}
             className={`px-6 py-2 rounded-full text-white text-xs font-semibold transition-all shadow-sm ${
-              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 hover:bg-indigo-700"
+              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700"
             }`}
           >
             {loading ? "Saving..." : "Save Changes"}

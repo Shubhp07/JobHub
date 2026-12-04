@@ -30,7 +30,7 @@ const SkillsField = ({ formData, setFormData }) => {
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">
+      <label className="block text-sm font-medium text-on-surface-variant mb-2">
         Required Skills
       </label>
       <div className="flex gap-2 mb-3">
@@ -39,13 +39,13 @@ const SkillsField = ({ formData, setFormData }) => {
           value={currentSkill}
           onChange={(e) => setCurrentSkill(e.target.value)}
           onKeyPress={handleKeyPress}
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+          className="flex-1 px-4 py-2 border border-line rounded-xl bg-surface text-on-surface placeholder-on-surface-variant focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none transition-colors"
           placeholder="Add a skill (press Enter)"
         />
         <button
           type="button"
           onClick={addSkill}
-          className="px-4 py-2 bg-stone-900 text-white rounded-xl hover:bg-indigo-700 transition-colors text-xs font-semibold"
+          className="px-4 py-2 bg-stone-900 dark:bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors text-xs font-semibold"
         >
           Add
         </button>
@@ -54,15 +54,15 @@ const SkillsField = ({ formData, setFormData }) => {
         {(formData.skills || []).map((skill, index) => (
           <span
             key={index}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100 text-stone-700 rounded-full font-mono text-xs border border-stone-200"
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-surface-variant text-on-surface rounded-full font-mono text-xs border border-line"
           >
             {skill}
             <button
               type="button"
               onClick={() => removeSkill(skill)}
-              className="hover:bg-stone-200 rounded-full p-0.5 transition-colors"
+              className="hover:bg-surface rounded-full p-0.5 transition-colors"
             >
-              <X className="w-3 h-3 text-stone-500" />
+              <X className="w-3 h-3 text-on-surface-variant" />
             </button>
           </span>
         ))}

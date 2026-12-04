@@ -35,7 +35,7 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface text-on-surface">
       <DashboardHeader 
         sidebarOpen={sidebarOpen} 
         setSidebarOpen={setSidebarOpen} 

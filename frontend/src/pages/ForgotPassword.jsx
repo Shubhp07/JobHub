@@ -24,19 +24,19 @@ const ForgotPassword = () => {
 
   if (sent) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-surface dark:bg-gradient-to-br dark:from-spenceDarker dark:via-spencePrimary dark:to-spenceDarker bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100 text-center">
+          <div className="bg-surface-bright rounded-2xl shadow-xl p-8 border border-line text-center">
             <div className="flex justify-center mb-4">
-              <div className="bg-green-100 p-3 rounded-full">
-                <CheckCircle className="h-12 w-12 text-green-600" />
+              <div className="bg-emerald-100 dark:bg-emerald-950/60 p-3 rounded-full">
+                <CheckCircle className="h-12 w-12 text-emerald-600 dark:text-emerald-400" />
               </div>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="text-2xl font-bold text-on-surface mb-2">Check Your Email</h2>
+            <p className="text-on-surface-variant mb-6">
               If an account exists with that email, we've sent password reset instructions.
             </p>
-            <Link to="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link to="/login" className="text-blue-600 dark:text-indigo-400 hover:text-blue-700 dark:hover:text-indigo-300 font-medium">
               Back to Login
             </Link>
           </div>
@@ -46,10 +46,10 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface dark:bg-gradient-to-br dark:from-spenceDarker dark:via-spencePrimary dark:to-spenceDarker bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <Link to="/login" className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-8 transition-colors">
+          <Link to="/login" className="inline-flex items-center text-blue-600 dark:text-indigo-400 hover:text-blue-700 dark:hover:text-indigo-300 mb-8 transition-colors">
             <ArrowLeft className="h-5 w-5 mr-2" />
             Back to Login
           </Link>
@@ -58,28 +58,28 @@ const ForgotPassword = () => {
               <img src="/jobhub-logo.png" alt="JobHub Logo" className="h-10 w-auto object-contain" />
             </Link>
           </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Forgot Password</h2>
-          <p className="text-gray-600">Enter your email and we'll send you a reset link</p>
+          <h2 className="text-3xl font-bold text-on-surface mb-2">Forgot Password</h2>
+          <p className="text-on-surface-variant">Enter your email and we'll send you a reset link</p>
         </div>
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <div className="bg-surface-bright rounded-2xl shadow-xl p-8 border border-line">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+              <label htmlFor="email" className="block text-sm font-medium text-on-surface-variant mb-2">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant h-5 w-5" />
                 <input
                   id="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full pl-10 pr-4 py-3 border border-line bg-surface text-on-surface placeholder-on-surface-variant rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                   placeholder="Enter your email"
                 />
               </div>
             </div>
             {error && (
-              <div className="flex items-center text-red-600 text-sm">
+              <div className="flex items-center text-rose-600 dark:text-rose-400 text-sm">
                 <AlertCircle className="h-4 w-4 mr-2" />
                 {error}
               </div>

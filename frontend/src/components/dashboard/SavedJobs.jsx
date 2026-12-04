@@ -113,7 +113,7 @@ const SavedJobs = () => {
   }, [savedJobs, searchTerm, sortBy]);
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title="Saved Roles"
         subtitle="Bookmarked opportunities ready when you are."
@@ -127,7 +127,7 @@ const SavedJobs = () => {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
           aria-label="Sort saved jobs"
-          className="px-3.5 py-2 text-xs font-medium border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-700 cursor-pointer shadow-sm"
+          className="px-3.5 py-2 text-xs font-medium border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface-bright text-on-surface cursor-pointer shadow-sm"
         >
           <option value="newest">Newest first</option>
           <option value="salary">Highest salary</option>
@@ -141,7 +141,7 @@ const SavedJobs = () => {
             {[1, 2].map((idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm animate-pulse h-36"
+                className="bg-surface-bright rounded-2xl border border-line p-6 shadow-sm animate-pulse h-36"
               />
             ))}
           </div>
@@ -153,54 +153,54 @@ const SavedJobs = () => {
               return (
                 <article
                   key={job.id}
-                  className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="bg-surface-bright rounded-2xl border border-line p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
                       <h3
                         onClick={() => setSelectedJob(job)}
-                        className="text-lg sm:text-xl font-serif font-normal text-stone-900 hover:text-indigo-700 cursor-pointer transition-colors"
+                        className="text-lg sm:text-xl font-serif font-normal text-on-surface hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition-colors"
                       >
                         {job.title}
                       </h3>
-                      <p className="text-xs font-semibold text-indigo-600 mt-0.5">
+                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
                         {job.company || "Company Confidential"}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveJob(job.id)}
-                      className="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"
+                      className="p-2 text-on-surface-variant hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-full transition-colors"
                       aria-label={`Remove ${job.title}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-stone-500 mb-3">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-on-surface-variant mb-3">
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                      <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                       {job.location || "Flexible"}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-stone-400" />
+                      <Clock className="w-3.5 h-3.5 text-on-surface-variant" />
                       {job.createdAt
                         ? new Date(job.createdAt).toLocaleDateString()
                         : "Recently"}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-4 border-t border-stone-100 flex-wrap gap-3">
-                    <div className="text-base font-serif text-stone-900">
+                  <div className="flex items-center justify-between pt-4 border-t border-line flex-wrap gap-3">
+                    <div className="text-base font-serif text-on-surface">
                       {formatSalary(job)}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedJob(job)}
-                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant rounded-full transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5 text-stone-400" />
+                        <Eye className="w-3.5 h-3.5 text-on-surface-variant" />
                         View Role
                       </button>
                       <button
@@ -209,8 +209,8 @@ const SavedJobs = () => {
                         disabled={isApplied || isApplying}
                         className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm ${
                           isApplied
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default shadow-none"
-                            : "bg-stone-900 hover:bg-indigo-700 text-white"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 cursor-default shadow-none"
+                            : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white"
                         }`}
                       >
                         {isApplied ? (
@@ -231,14 +231,14 @@ const SavedJobs = () => {
             })}
           </div>
         ) : (
-          <div className="text-center py-14 bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-4">
-              <Bookmark className="w-5 h-5 text-stone-400" />
+          <div className="text-center py-14 bg-surface-bright rounded-2xl border border-line p-8 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-surface-variant border border-line flex items-center justify-center mx-auto mb-4">
+              <Bookmark className="w-5 h-5 text-on-surface-variant" />
             </div>
-            <h3 className="text-xl font-serif font-normal text-stone-900 mb-1.5">
+            <h3 className="text-xl font-serif font-normal text-on-surface mb-1.5">
               No saved roles yet
             </h3>
-            <p className="text-xs text-stone-500 max-w-md mx-auto">
+            <p className="text-xs text-on-surface-variant max-w-md mx-auto">
               Bookmark roles from the Jobs page to revisit and apply anytime.
             </p>
           </div>

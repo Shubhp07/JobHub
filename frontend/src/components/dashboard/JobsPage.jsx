@@ -281,7 +281,7 @@ const JobsPage = () => {
   ].filter(Boolean);
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title="Explore Open Roles"
         subtitle="Discover curated opportunities that match your skills and experience."
@@ -295,14 +295,14 @@ const JobsPage = () => {
       >
         {/* Location Filter */}
         <div className="relative w-full sm:w-44">
-          <MapPin className="w-3.5 h-3.5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <MapPin className="w-3.5 h-3.5 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Location..."
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
             aria-label="Filter by location"
-            className="w-full pl-9 pr-3.5 py-2 text-xs border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-900 placeholder-stone-400 shadow-sm transition-all"
+            className="w-full pl-9 pr-3.5 py-2 text-xs border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface-bright text-on-surface placeholder-on-surface-variant shadow-sm transition-all"
           />
         </div>
 
@@ -311,7 +311,7 @@ const JobsPage = () => {
           value={jobTypeFilter}
           onChange={(e) => setJobTypeFilter(e.target.value)}
           aria-label="Filter by job type"
-          className="px-3.5 py-2 text-xs font-medium border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-700 cursor-pointer shadow-sm transition-all"
+          className="px-3.5 py-2 text-xs font-medium border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface-bright text-on-surface cursor-pointer shadow-sm transition-all"
         >
           <option value="">All Job Types</option>
           <option value="FULL_TIME">Full-time</option>
@@ -327,7 +327,7 @@ const JobsPage = () => {
           value={experienceFilter}
           onChange={(e) => setExperienceFilter(e.target.value)}
           aria-label="Filter by experience level"
-          className="px-3.5 py-2 text-xs font-medium border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-700 cursor-pointer shadow-sm transition-all"
+          className="px-3.5 py-2 text-xs font-medium border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface-bright text-on-surface cursor-pointer shadow-sm transition-all"
         >
           <option value="">All Levels</option>
           <option value="ENTRY_LEVEL">Entry Level</option>
@@ -337,14 +337,14 @@ const JobsPage = () => {
         </select>
 
         {/* All vs Saved Toggle */}
-        <div className="flex items-center border border-stone-200 rounded-full bg-stone-100 p-0.5 shrink-0">
+        <div className="flex items-center border border-line rounded-full bg-surface-variant p-0.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowSavedOnly(false)}
             className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all ${
               !showSavedOnly
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-stone-500 hover:text-stone-800"
+                ? "bg-surface-bright text-on-surface shadow-sm"
+                : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
             All Roles
@@ -354,12 +354,12 @@ const JobsPage = () => {
             onClick={() => setShowSavedOnly(true)}
             className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
               showSavedOnly
-                ? "bg-white text-stone-900 shadow-sm"
-                : "text-stone-500 hover:text-stone-800"
+                ? "bg-surface-bright text-on-surface shadow-sm"
+                : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
             <span>Saved</span>
-            <span className="font-mono text-[10px] px-1.5 rounded-full bg-stone-100 text-stone-600">
+            <span className="font-mono text-[10px] px-1.5 rounded-full bg-surface-variant text-on-surface-variant">
               {savedJobs.size}
             </span>
           </button>
@@ -369,7 +369,7 @@ const JobsPage = () => {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-1 transition-colors"
+            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 px-2 py-1 transition-colors"
           >
             Clear all
           </button>
@@ -381,9 +381,9 @@ const JobsPage = () => {
             {/* Toolbar: Count, Active Chips & Sort */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xs font-mono text-stone-500">
+                <p className="text-xs font-mono text-on-surface-variant">
                   Showing{" "}
-                  <span className="font-semibold text-stone-900">
+                  <span className="font-semibold text-on-surface">
                     {filteredAndSortedJobs.length}
                   </span>{" "}
                   of {jobs.length} roles
@@ -394,21 +394,21 @@ const JobsPage = () => {
                     key={chip.key}
                     type="button"
                     onClick={chip.onClear}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-stone-200 text-stone-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors shadow-2xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-surface-bright border border-line text-on-surface hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shadow-2xs"
                   >
                     <span>{chip.label}</span>
-                    <X className="w-3 h-3 text-stone-400" />
+                    <X className="w-3 h-3 text-on-surface-variant" />
                   </button>
                 ))}
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-stone-400 font-sans">Sort:</span>
+                <span className="text-xs text-on-surface-variant font-sans">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort jobs"
-                  className="text-xs font-medium border border-stone-200 rounded-full px-3.5 py-1.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-stone-700 cursor-pointer shadow-sm"
+                  className="text-xs font-medium border border-line rounded-full px-3.5 py-1.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface-bright text-on-surface cursor-pointer shadow-sm"
                 >
                   <option value="newest">Newest first</option>
                   <option value="salary_desc">Highest salary</option>
@@ -423,20 +423,20 @@ const JobsPage = () => {
                 {[1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm animate-pulse space-y-4"
+                    className="bg-surface-bright rounded-2xl border border-line p-6 shadow-sm animate-pulse space-y-4"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3.5 flex-1">
-                        <div className="w-11 h-11 rounded-xl bg-stone-200/70" />
+                        <div className="w-11 h-11 rounded-xl bg-surface-variant" />
                         <div className="space-y-2 flex-1 max-w-sm">
-                          <div className="h-5 bg-stone-200/80 rounded-lg w-3/4" />
-                          <div className="h-3 bg-stone-100 rounded-lg w-1/2" />
+                          <div className="h-5 bg-surface-variant rounded-lg w-3/4" />
+                          <div className="h-3 bg-surface-variant/70 rounded-lg w-1/2" />
                         </div>
                       </div>
-                      <div className="w-8 h-8 rounded-full bg-stone-100" />
+                      <div className="w-8 h-8 rounded-full bg-surface-variant/70" />
                     </div>
-                    <div className="h-3 bg-stone-100 rounded-lg w-full" />
-                    <div className="h-3 bg-stone-100 rounded-lg w-2/3" />
+                    <div className="h-3 bg-surface-variant/70 rounded-lg w-full" />
+                    <div className="h-3 bg-surface-variant/70 rounded-lg w-2/3" />
                   </div>
                 ))}
               </div>
@@ -444,15 +444,15 @@ const JobsPage = () => {
 
             {/* Error State */}
             {!loading && error && (
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-10 text-center shadow-sm">
-                <p className="font-serif text-xl text-stone-900 mb-1">
+              <div className="bg-surface-bright rounded-2xl border border-line p-10 text-center shadow-sm">
+                <p className="font-serif text-xl text-on-surface mb-1">
                   Could not load roles
                 </p>
-                <p className="text-xs text-stone-500 mb-5">{error}</p>
+                <p className="text-xs text-on-surface-variant mb-5">{error}</p>
                 <button
                   type="button"
                   onClick={loadJobsData}
-                  className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                  className="px-5 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
                 >
                   Try again
                 </button>
@@ -479,9 +479,9 @@ const JobsPage = () => {
                   return (
                     <article
                       key={job.id}
-                      className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 relative group/card overflow-hidden flex flex-col justify-between"
+                      className="bg-surface-bright rounded-2xl border border-line p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 relative group/card overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="h-[2px] w-full bg-gradient-to-r from-stone-200 via-indigo-300 to-stone-200 absolute top-0 left-0 opacity-70 group-hover/card:opacity-100 transition-opacity" />
+                      <div className="h-[2px] w-full bg-gradient-to-r from-line via-indigo-400 to-line absolute top-0 left-0 opacity-70 group-hover/card:opacity-100 transition-opacity" />
 
                       <div>
                         {/* Card Header */}
@@ -491,10 +491,10 @@ const JobsPage = () => {
                               <img
                                 src={job.companyLogo}
                                 alt={job.company || "Company logo"}
-                                className="w-11 h-11 rounded-xl object-cover border border-stone-200/80 shrink-0 bg-stone-50"
+                                className="w-11 h-11 rounded-xl object-cover border border-line shrink-0 bg-surface"
                               />
                             ) : (
-                              <div className="w-11 h-11 rounded-xl bg-stone-100 border border-stone-200/80 flex items-center justify-center font-serif text-lg text-stone-700 shrink-0">
+                              <div className="w-11 h-11 rounded-xl bg-surface-variant border border-line flex items-center justify-center font-serif text-lg text-on-surface shrink-0">
                                 {getCompanyInitial(job.company)}
                               </div>
                             )}
@@ -503,12 +503,12 @@ const JobsPage = () => {
                               <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <h3
                                   onClick={() => setSelectedJob(job)}
-                                  className="text-lg sm:text-xl font-serif font-normal text-stone-900 group-hover/card:text-indigo-700 cursor-pointer transition-colors leading-snug"
+                                  className="text-lg sm:text-xl font-serif font-normal text-on-surface group-hover/card:text-indigo-600 dark:group-hover/card:text-indigo-400 cursor-pointer transition-colors leading-snug"
                                 >
                                   {job.title}
                                 </h3>
                                 {isApplied && (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
                                     <Check className="w-3 h-3" />
                                     Applied
                                   </span>
@@ -516,16 +516,16 @@ const JobsPage = () => {
                               </div>
 
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-semibold text-indigo-600">
+                                <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                                   {job.company || "Company Confidential"}
                                 </span>
                                 {job.jobType && (
-                                  <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-stone-100 text-stone-600 border border-stone-200/80">
+                                  <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-surface-variant text-on-surface-variant border border-line">
                                     {formatEnumLabel(job.jobType, JOB_TYPE_LABELS)}
                                   </span>
                                 )}
                                 {Number(job.rating) > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-stone-500">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-on-surface-variant">
                                     <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                                     {Number(job.rating).toFixed(1)}
                                   </span>
@@ -545,8 +545,8 @@ const JobsPage = () => {
                             aria-pressed={isSaved}
                             className={`p-2 rounded-full transition-colors shrink-0 ${
                               isSaved
-                                ? "bg-indigo-50 text-indigo-600"
-                                : "text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                                ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"
+                                : "text-on-surface-variant hover:text-on-surface hover:bg-surface-variant"
                             }`}
                           >
                             {isSaved ? (
@@ -558,14 +558,14 @@ const JobsPage = () => {
                         </div>
 
                         {/* Metadata */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500 font-sans mb-3">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant font-sans mb-3">
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                            <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                             {job.location || "Location flexible"}
                           </span>
                           {job.experienceLevel && (
                             <span className="inline-flex items-center gap-1.5">
-                              <Users className="w-3.5 h-3.5 text-stone-400" />
+                              <Users className="w-3.5 h-3.5 text-on-surface-variant" />
                               {formatEnumLabel(
                                 job.experienceLevel,
                                 EXPERIENCE_LABELS
@@ -573,14 +573,14 @@ const JobsPage = () => {
                             </span>
                           )}
                           <span className="inline-flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-stone-400" />
+                            <Calendar className="w-3.5 h-3.5 text-on-surface-variant" />
                             {job.createdAt
                               ? new Date(job.createdAt).toLocaleDateString()
                               : "Recently"}
                           </span>
                           {job.applicationCount != null && (
                             <span className="inline-flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-stone-400" />
+                              <Clock className="w-3.5 h-3.5 text-on-surface-variant" />
                               {job.applicationCount}{" "}
                               {job.applicationCount === 1
                                 ? "applicant"
@@ -591,7 +591,7 @@ const JobsPage = () => {
 
                         {/* Description Snippet */}
                         {job.description && (
-                          <p className="text-sm text-stone-600 leading-relaxed line-clamp-2 font-sans mb-3">
+                          <p className="text-sm text-on-surface-variant leading-relaxed line-clamp-2 font-sans mb-3">
                             {job.description}
                           </p>
                         )}
@@ -602,13 +602,13 @@ const JobsPage = () => {
                             {skills.slice(0, 4).map((skill, idx) => (
                               <span
                                 key={`${skill}-${idx}`}
-                                className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-stone-50 text-stone-600 border border-stone-200/70"
+                                className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-surface text-on-surface-variant border border-line"
                               >
                                 {skill.trim()}
                               </span>
                             ))}
                             {skills.length > 4 && (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-stone-50 text-stone-400 border border-stone-200/70">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-surface text-on-surface-variant border border-line">
                                 +{skills.length - 4}
                               </span>
                             )}
@@ -617,8 +617,8 @@ const JobsPage = () => {
                       </div>
 
                       {/* Footer Actions */}
-                      <div className="flex items-center justify-between pt-4 mt-4 border-t border-stone-100 flex-wrap gap-3">
-                        <div className="text-base font-serif font-normal text-stone-900">
+                      <div className="flex items-center justify-between pt-4 mt-4 border-t border-line flex-wrap gap-3">
+                        <div className="text-base font-serif font-normal text-on-surface">
                           {formatSalary(job)}
                         </div>
 
@@ -626,9 +626,9 @@ const JobsPage = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedJob(job)}
-                            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant rounded-full transition-colors"
                           >
-                            <Eye className="w-3.5 h-3.5 text-stone-400" />
+                            <Eye className="w-3.5 h-3.5 text-on-surface-variant" />
                             View Role
                           </button>
 
@@ -638,10 +638,10 @@ const JobsPage = () => {
                             disabled={isApplied || isApplying}
                             className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm ${
                               isApplied
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default shadow-none"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 cursor-default shadow-none"
                                 : isApplying
                                   ? "bg-stone-700 text-white opacity-75 cursor-wait"
-                                  : "bg-stone-900 hover:bg-indigo-700 text-white active:scale-[0.98]"
+                                  : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white active:scale-[0.98]"
                             }`}
                           >
                             {isApplied ? (
@@ -665,18 +665,18 @@ const JobsPage = () => {
 
             {/* Empty State */}
             {!loading && !error && filteredAndSortedJobs.length === 0 && (
-              <div className="text-center py-14 bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-4">
-                  <Briefcase className="w-5 h-5 text-stone-400" />
+              <div className="text-center py-14 bg-surface-bright rounded-2xl border border-line p-8 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-surface-variant border border-line flex items-center justify-center mx-auto mb-4">
+                  <Briefcase className="w-5 h-5 text-on-surface-variant" />
                 </div>
-                <h3 className="text-xl font-serif font-normal text-stone-900 mb-1.5">
+                <h3 className="text-xl font-serif font-normal text-on-surface mb-1.5">
                   {jobs.length === 0
                     ? "No open roles available yet"
                     : showSavedOnly && savedJobs.size === 0
                       ? "No saved roles yet"
                       : "No matching roles found"}
                 </h3>
-                <p className="text-xs text-stone-500 font-sans max-w-md mx-auto mb-5">
+                <p className="text-xs text-on-surface-variant font-sans max-w-md mx-auto mb-5">
                   {jobs.length === 0
                     ? "New opportunities from verified employers will appear here soon."
                     : showSavedOnly && savedJobs.size === 0
@@ -687,7 +687,7 @@ const JobsPage = () => {
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                    className="px-5 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
                   >
                     Clear all filters
                   </button>

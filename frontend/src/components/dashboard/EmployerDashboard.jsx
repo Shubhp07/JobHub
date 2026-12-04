@@ -214,17 +214,17 @@ const Dashboard = ({ activeTab, onNavigate }) => {
               <div className="xl:col-span-2 space-y-5">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <h2 className="text-xl sm:text-2xl font-serif font-normal text-stone-900 tracking-tight">
+                    <h2 className="text-xl sm:text-2xl font-serif font-normal text-on-surface tracking-tight">
                       Recent Jobs
                     </h2>
-                    <p className="text-xs text-stone-500 font-sans">
+                    <p className="text-xs text-on-surface-variant font-sans">
                       Your latest active and posted listings
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onNavigate?.("jobs")}
-                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
                   >
                     View all jobs →
                   </button>
@@ -242,12 +242,12 @@ const Dashboard = ({ activeTab, onNavigate }) => {
                       />
                     ))
                   ) : (
-                    <div className="bg-white rounded-2xl border border-stone-200/80 p-8 text-center text-stone-500 shadow-sm">
-                      <p className="font-serif text-lg text-stone-800 mb-1">No jobs posted yet</p>
-                      <p className="text-xs text-stone-500 mb-4">Post your first role to start receiving qualified candidates.</p>
+                    <div className="bg-surface-bright rounded-2xl border border-line p-8 text-center text-on-surface-variant shadow-sm">
+                      <p className="font-serif text-lg text-on-surface mb-1">No jobs posted yet</p>
+                      <p className="text-xs text-on-surface-variant mb-4">Post your first role to start receiving qualified candidates.</p>
                       <button
                         onClick={() => setIsJobFormOpen(true)}
-                        className="px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors shadow-sm"
+                        className="px-4 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 dark:hover:bg-indigo-500 transition-colors shadow-sm"
                       >
                         + Post a role
                       </button>
@@ -266,14 +266,14 @@ const Dashboard = ({ activeTab, onNavigate }) => {
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <h2 className="text-xl sm:text-2xl font-serif font-normal text-stone-900 tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-serif font-normal text-on-surface tracking-tight">
                     Recent Applications
                   </h2>
-                  <p className="text-xs text-stone-500 font-sans">
+                  <p className="text-xs text-on-surface-variant font-sans">
                     Review and update applicant interview stages
                   </p>
                 </div>
-                <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                <button className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
                   View all applications →
                 </button>
               </div>
@@ -288,9 +288,9 @@ const Dashboard = ({ activeTab, onNavigate }) => {
                     />
                   ))
                 ) : (
-                  <div className="bg-white rounded-2xl border border-stone-200/80 p-8 text-center text-stone-500 shadow-sm">
-                    <p className="font-serif text-lg text-stone-800 mb-1">No applications yet</p>
-                    <p className="text-xs text-stone-500">Applications from candidates will appear here as they apply.</p>
+                  <div className="bg-surface-bright rounded-2xl border border-line p-8 text-center text-on-surface-variant shadow-sm">
+                    <p className="font-serif text-lg text-on-surface mb-1">No applications yet</p>
+                    <p className="text-xs text-on-surface-variant">Applications from candidates will appear here as they apply.</p>
                   </div>
                 )}
               </div>
@@ -322,7 +322,7 @@ const Dashboard = ({ activeTab, onNavigate }) => {
 
   // Placeholder for other tabs
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title={
           activeTab
@@ -334,13 +334,13 @@ const Dashboard = ({ activeTab, onNavigate }) => {
         showViewToggle={false}
       />
       <div className="p-8 max-w-4xl mx-auto">
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-12 text-center shadow-sm">
-          <h2 className="text-2xl font-serif font-normal text-stone-900 mb-2">
+        <div className="bg-surface-bright rounded-2xl border border-line p-12 text-center shadow-sm">
+          <h2 className="text-2xl font-serif font-normal text-on-surface mb-2">
             {activeTab
               ? activeTab.charAt(0).toUpperCase() + activeTab.slice(1)
               : "Dashboard"}
           </h2>
-          <p className="text-sm text-stone-500 font-sans">
+          <p className="text-sm text-on-surface-variant font-sans">
             This section is currently under development.
           </p>
         </div>

@@ -55,4 +55,25 @@
   color: #e2e8f0 !important;
 }
 
+@layer base {
+  :root {
+    --c-surface: 250 248 245;          /* #FAF8F5 */
+    --c-surface-bright: 255 255 255;   /* #ffffff */
+    --c-surface-variant: 238 234 227;  /* #eeeae3 */
+    --c-on-surface: 20 19 22;          /* #141316 */
+    --c-on-surface-variant: 94 91 98;  /* #5e5b62 */
+    --c-line: 229 229 224;
+  }
+  .dark {
+    --c-surface: 10 26 33;             /* spenceDarker */
+    --c-surface-bright: 19 43 54;      /* spenceCard */
+    --c-surface-variant: 30 61 76;     /* #1e3d4c */
+    --c-on-surface: 226 232 240;       /* #e2e8f0 */
+    --c-on-surface-variant: 148 163 184; /* #94a3b8 */
+    --c-line: 30 61 76;
+  }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-surface text-on-surface; }
+}
+
 

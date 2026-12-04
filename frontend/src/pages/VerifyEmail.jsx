@@ -33,21 +33,21 @@ const VerifyEmail = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg text-center">
+    <div className="min-h-screen flex items-center justify-center bg-surface px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-surface-bright border border-line p-10 rounded-xl shadow-lg text-center">
         {status === 'verifying' && (
           <div className="flex flex-col items-center">
-            <Loader className="h-16 w-16 text-blue-600 animate-spin mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900">Verifying your email...</h2>
-            <p className="mt-2 text-gray-600">Please wait while we confirm your email address.</p>
+            <Loader className="h-16 w-16 text-blue-600 dark:text-indigo-400 animate-spin mb-4" />
+            <h2 className="text-2xl font-bold text-on-surface">Verifying your email...</h2>
+            <p className="mt-2 text-on-surface-variant">Please wait while we confirm your email address.</p>
           </div>
         )}
 
         {status === 'success' && (
           <div className="flex flex-col items-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900">Email Verified!</h2>
-            <p className="mt-2 text-gray-600">
+            <CheckCircle className="h-16 w-16 text-emerald-500 mb-4" />
+            <h2 className="text-2xl font-bold text-on-surface">Email Verified!</h2>
+            <p className="mt-2 text-on-surface-variant">
               Your email has been successfully verified. You can now log into your account.
             </p>
             <div className="mt-6">
@@ -63,13 +63,13 @@ const VerifyEmail = () => {
 
         {status === 'error' && (
           <div className="flex flex-col items-center">
-            <XCircle className="h-16 w-16 text-red-500 mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900">Verification Failed</h2>
-            <p className="mt-2 text-red-600">{errorMessage}</p>
+            <XCircle className="h-16 w-16 text-rose-500 mb-4" />
+            <h2 className="text-2xl font-bold text-on-surface">Verification Failed</h2>
+            <p className="mt-2 text-rose-600 dark:text-rose-400">{errorMessage}</p>
             <div className="mt-6">
               <Link
                 to="/"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gray-600 hover:bg-gray-700"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-stone-700 hover:bg-stone-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
               >
                 Return to Home
               </Link>

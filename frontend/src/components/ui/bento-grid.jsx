@@ -29,23 +29,23 @@ export const BentoGridItem = ({
   return (
     <div
       className={cn(
-        "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-sm p-6 bg-white border border-gray-200 justify-between flex flex-col space-y-4",
+        "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-sm p-6 bg-surface-bright border border-line justify-between flex flex-col space-y-4",
         className
       )}
     >
       <div className="flex items-center justify-between mb-2">
-        <div className={`p-3 rounded-lg ${colorClass || 'bg-gray-100'}`}>
+        <div className={`p-3 rounded-lg ${colorClass || 'bg-surface-variant'}`}>
           {icon}
         </div>
         {change && (
-          <span className="text-sm text-green-600 font-medium">{change}</span>
+          <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">{change}</span>
         )}
       </div>
       <div className="group-hover/bento:translate-x-2 transition duration-200">
-        <div className="font-bold text-3xl text-gray-900 mb-1">
+        <div className="font-bold text-3xl text-on-surface mb-1">
           {value || title}
         </div>
-        <div className="font-medium text-gray-600 text-sm">
+        <div className="font-medium text-on-surface-variant text-sm">
           {description}
         </div>
       </div>

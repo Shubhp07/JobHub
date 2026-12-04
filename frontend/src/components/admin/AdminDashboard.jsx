@@ -95,7 +95,7 @@ const AdminDashboard = ({ activeTab, onNavigate }) => {
   ];
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title="Admin Console"
         subtitle="Manage all users, job listings, and system-wide activity."
@@ -112,45 +112,45 @@ const AdminDashboard = ({ activeTab, onNavigate }) => {
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           {/* Recent Jobs Preview */}
-          <div className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm space-y-4">
+          <div className="bg-surface-bright rounded-2xl border border-line p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-serif font-normal text-stone-900">
+                <h2 className="text-xl font-serif font-normal text-on-surface">
                   Recent Jobs
                 </h2>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-on-surface-variant">
                   Latest postings across all employers
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate?.("jobs")}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
               >
                 Manage all jobs <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {loading ? (
-              <p className="text-xs text-stone-400">Loading recent jobs...</p>
+              <p className="text-xs text-on-surface-variant">Loading recent jobs...</p>
             ) : recentJobs.length === 0 ? (
-              <p className="text-xs text-stone-500">No jobs in the system yet.</p>
+              <p className="text-xs text-on-surface-variant">No jobs in the system yet.</p>
             ) : (
-              <div className="divide-y divide-stone-100">
+              <div className="divide-y divide-line">
                 {recentJobs.map((job) => (
                   <div
                     key={job.id}
                     className="py-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-stone-900 truncate">
+                      <p className="text-sm font-medium text-on-surface truncate">
                         {job.title}
                       </p>
-                      <p className="text-xs text-stone-500 truncate">
+                      <p className="text-xs text-on-surface-variant truncate">
                         {job.company || "No company"} • {job.employerName || "Employer"}
                       </p>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-stone-100 text-stone-700 shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-surface-variant text-on-surface-variant shrink-0">
                       {job.status || "ACTIVE"}
                     </span>
                   </div>
@@ -160,45 +160,45 @@ const AdminDashboard = ({ activeTab, onNavigate }) => {
           </div>
 
           {/* Recent Users Preview */}
-          <div className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm space-y-4">
+          <div className="bg-surface-bright rounded-2xl border border-line p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-serif font-normal text-stone-900">
+                <h2 className="text-xl font-serif font-normal text-on-surface">
                   Recent Users
                 </h2>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-on-surface-variant">
                   Newest registered accounts
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate?.("users")}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
               >
                 Manage all users <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {loading ? (
-              <p className="text-xs text-stone-400">Loading recent users...</p>
+              <p className="text-xs text-on-surface-variant">Loading recent users...</p>
             ) : recentUsers.length === 0 ? (
-              <p className="text-xs text-stone-500">No users found.</p>
+              <p className="text-xs text-on-surface-variant">No users found.</p>
             ) : (
-              <div className="divide-y divide-stone-100">
+              <div className="divide-y divide-line">
                 {recentUsers.map((user) => (
                   <div
                     key={user.id}
                     className="py-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-stone-900 truncate">
+                      <p className="text-sm font-medium text-on-surface truncate">
                         {user.firstName} {user.lastName}
                       </p>
-                      <p className="text-xs text-stone-500 truncate">
+                      <p className="text-xs text-on-surface-variant truncate">
                         {user.email}
                       </p>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-stone-100 text-stone-700 shrink-0 uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-surface-variant text-on-surface-variant shrink-0 uppercase">
                       {user.userType}
                     </span>
                   </div>

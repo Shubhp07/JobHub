@@ -14,6 +14,7 @@ import {
 import SharedSidebar from "../shared/Sidebar";
 
 const Sidebar = ({ isAdmin = false, isEmployer, activeTab, setActiveTab, onPostJob, sidebarOpen = true, setSidebarOpen }) => {
+
   const adminMenuItems = [
     { id: "dashboard", label: "Overview", icon: LayoutDashboard },
     { id: "jobs", label: "All Jobs", icon: Briefcase },
@@ -34,7 +35,7 @@ const Sidebar = ({ isAdmin = false, isEmployer, activeTab, setActiveTab, onPostJ
   const employerMenuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'jobs', label: 'Jobs', icon: Briefcase, path: '/dashboard/my-jobs' },
-    { id: 'applications', label: 'Applications', icon: Users },
+    { id: 'applications', label: 'Applications', icon: Users }, 
     { id: 'interviews', label: 'Interviews', icon: Calendar },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'messages', label: 'Messages', icon: MessageSquare },
@@ -57,6 +58,7 @@ const Sidebar = ({ isAdmin = false, isEmployer, activeTab, setActiveTab, onPostJ
       sidebarOpen={sidebarOpen}
       setSidebarOpen={setSidebarOpen}
       onLogoutNavigate="/login"
+        
     />
   );
 };

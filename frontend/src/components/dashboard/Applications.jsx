@@ -21,32 +21,32 @@ import { getMyApplications } from "../../api/applications";
 const STATUS_META = {
   applied: {
     label: "Application Sent",
-    chip: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    chip: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
     icon: FileText,
   },
   review: {
     label: "Under Review",
-    chip: "bg-amber-50 text-amber-700 border-amber-200",
+    chip: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
     icon: Clock,
   },
   interview: {
     label: "Interview Scheduled",
-    chip: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    chip: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
     icon: Calendar,
   },
   offer: {
     label: "Offer Received",
-    chip: "bg-purple-50 text-purple-700 border-purple-200",
+    chip: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800",
     icon: CheckCircle,
   },
   rejected: {
     label: "Not Selected",
-    chip: "bg-rose-50 text-rose-700 border-rose-200",
+    chip: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
     icon: XCircle,
   },
   withdrawn: {
     label: "Withdrawn",
-    chip: "bg-stone-100 text-stone-600 border-stone-200",
+    chip: "bg-surface-variant text-on-surface-variant border-line",
     icon: XCircle,
   },
 };
@@ -290,7 +290,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
   const isInterviewTab = initialFilter === "interview";
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title={isInterviewTab ? "Interview Schedule" : "My Applications"}
         subtitle={
@@ -309,7 +309,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
       >
-        <div className="flex flex-wrap items-center border border-stone-200 rounded-full bg-stone-100 p-0.5 gap-0.5">
+        <div className="flex flex-wrap items-center border border-line rounded-full bg-surface-variant p-0.5 gap-0.5">
           {filters.map((filter) => (
             <button
               key={filter.id}
@@ -317,12 +317,12 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
               onClick={() => setActiveFilter(filter.id)}
               className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                 activeFilter === filter.id
-                  ? "bg-white text-stone-900 shadow-sm"
-                  : "text-stone-500 hover:text-stone-800"
+                  ? "bg-surface-bright text-on-surface shadow-sm"
+                  : "text-on-surface-variant hover:text-on-surface"
               }`}
             >
               <span>{filter.label}</span>
-              <span className="font-mono text-[10px] px-1.5 rounded-full bg-stone-100 text-stone-600">
+              <span className="font-mono text-[10px] px-1.5 rounded-full bg-surface-variant text-on-surface-variant">
                 {filter.count}
               </span>
             </button>
@@ -341,9 +341,9 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
         {/* Count line */}
         {!loading && !error && (
           <div className="flex items-center justify-between">
-            <p className="text-xs font-mono text-stone-500">
+            <p className="text-xs font-mono text-on-surface-variant">
               Showing{" "}
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-on-surface">
                 {filteredApplications.length}
               </span>{" "}
               of {applications.length} applications
@@ -355,7 +355,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                   setActiveFilter("all");
                   setSearchTerm("");
                 }}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
               >
                 Reset filters
               </button>
@@ -369,16 +369,16 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
             {[1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-sm animate-pulse space-y-3"
+                className="bg-surface-bright rounded-2xl border border-line p-6 shadow-sm animate-pulse space-y-3"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-stone-200/80" />
+                  <div className="w-11 h-11 rounded-xl bg-surface-variant" />
                   <div className="space-y-2 flex-1 max-w-sm">
-                    <div className="h-5 bg-stone-200/80 rounded w-3/4" />
-                    <div className="h-3 bg-stone-100 rounded w-1/2" />
+                    <div className="h-5 bg-surface-variant rounded w-3/4" />
+                    <div className="h-3 bg-surface-variant/70 rounded w-1/2" />
                   </div>
                 </div>
-                <div className="h-3 bg-stone-100 rounded w-2/3" />
+                <div className="h-3 bg-surface-variant/70 rounded w-2/3" />
               </div>
             ))}
           </div>
@@ -386,15 +386,15 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
 
         {/* Error State */}
         {!loading && error && (
-          <div className="bg-white rounded-2xl border border-stone-200/80 p-10 text-center shadow-sm">
-            <p className="font-serif text-xl text-stone-900 mb-1">
+          <div className="bg-surface-bright rounded-2xl border border-line p-10 text-center shadow-sm">
+            <p className="font-serif text-xl text-on-surface mb-1">
               Could not load applications
             </p>
-            <p className="text-xs text-stone-500 mb-5">{error}</p>
+            <p className="text-xs text-on-surface-variant mb-5">{error}</p>
             <button
               type="button"
               onClick={fetchApplications}
-              className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+              className="px-5 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
             >
               Try again
             </button>
@@ -413,7 +413,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
             {filteredApplications.map((application) => {
               const meta = STATUS_META[application.status] || {
                 label: application.status,
-                chip: "bg-stone-100 text-stone-600 border-stone-200",
+                chip: "bg-surface-variant text-on-surface-variant border-line",
                 icon: FileText,
               };
               const StatusIcon = meta.icon;
@@ -421,9 +421,9 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
               return (
                 <article
                   key={application.id}
-                  className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 relative group/card overflow-hidden flex flex-col justify-between"
+                  className="bg-surface-bright rounded-2xl border border-line p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 relative group/card overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="h-[2px] w-full bg-gradient-to-r from-stone-200 via-indigo-300 to-stone-200 absolute top-0 left-0 opacity-70 group-hover/card:opacity-100 transition-opacity" />
+                  <div className="h-[2px] w-full bg-gradient-to-r from-line via-indigo-400 to-line absolute top-0 left-0 opacity-70 group-hover/card:opacity-100 transition-opacity" />
 
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -432,10 +432,10 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                           <img
                             src={application.logo}
                             alt={application.company}
-                            className="w-11 h-11 rounded-xl object-cover border border-stone-200/80 shrink-0 bg-stone-50"
+                            className="w-11 h-11 rounded-xl object-cover border border-line shrink-0 bg-surface"
                           />
                         ) : (
-                          <div className="w-11 h-11 rounded-xl bg-stone-100 border border-stone-200/80 flex items-center justify-center font-serif text-lg text-stone-700 shrink-0">
+                          <div className="w-11 h-11 rounded-xl bg-surface-variant border border-line flex items-center justify-center font-serif text-lg text-on-surface shrink-0">
                             {getCompanyInitial(application.company)}
                           </div>
                         )}
@@ -443,11 +443,11 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                         <div className="min-w-0 flex-1">
                           <h3
                             onClick={() => handleViewRole(application)}
-                            className="text-lg sm:text-xl font-serif font-normal text-stone-900 group-hover/card:text-indigo-700 cursor-pointer transition-colors leading-snug"
+                            className="text-lg sm:text-xl font-serif font-normal text-on-surface group-hover/card:text-indigo-600 dark:group-hover/card:text-indigo-400 cursor-pointer transition-colors leading-snug"
                           >
                             {application.title}
                           </h3>
-                          <p className="text-xs font-semibold text-indigo-600 mt-0.5">
+                          <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
                             {application.company}
                           </p>
                         </div>
@@ -461,13 +461,13 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500 font-sans mb-3">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant font-sans mb-3">
                       <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                        <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                         {application.location}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-stone-400" />
+                        <Calendar className="w-3.5 h-3.5 text-on-surface-variant" />
                         Applied{" "}
                         {application.appliedDate
                           ? new Date(application.appliedDate).toLocaleDateString()
@@ -476,9 +476,9 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                     </div>
 
                     {application.interviewDate && (
-                      <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-3 mb-3 flex items-center gap-2.5">
-                        <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span className="text-xs font-medium text-emerald-800">
+                      <div className="bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-3 mb-3 flex items-center gap-2.5">
+                        <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
                           Interview scheduled for{" "}
                           {new Date(application.interviewDate).toLocaleString(
                             undefined,
@@ -492,14 +492,14 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                     )}
 
                     {application.notes && (
-                      <p className="text-xs text-stone-600 bg-[#FAF8F5] border border-stone-200/70 rounded-xl px-3.5 py-2.5 mb-3">
+                      <p className="text-xs text-on-surface-variant bg-surface border border-line rounded-xl px-3.5 py-2.5 mb-3">
                         {application.notes}
                       </p>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-4 mt-2 border-t border-stone-100 flex-wrap gap-3">
-                    <div className="text-base font-serif font-normal text-stone-900">
+                  <div className="flex items-center justify-between pt-4 mt-2 border-t border-line flex-wrap gap-3">
+                    <div className="text-base font-serif font-normal text-on-surface">
                       {application.salary}
                     </div>
 
@@ -507,9 +507,9 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => handleViewRole(application)}
-                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant rounded-full transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5 text-stone-400" />
+                        <Eye className="w-3.5 h-3.5 text-on-surface-variant" />
                         View Role
                       </button>
 
@@ -518,7 +518,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                           type="button"
                           onClick={() => handleWithdraw(application)}
                           disabled={withdrawingId === application.id}
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-full transition-colors disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-surface-bright border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-full transition-colors disabled:opacity-60"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           {withdrawingId === application.id
@@ -536,16 +536,16 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
 
         {/* Empty State */}
         {!loading && !error && filteredApplications.length === 0 && (
-          <div className="text-center py-14 bg-white rounded-2xl border border-stone-200/80 p-8 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-4">
-              <Briefcase className="w-5 h-5 text-stone-400" />
+          <div className="text-center py-14 bg-surface-bright rounded-2xl border border-line p-8 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-surface-variant border border-line flex items-center justify-center mx-auto mb-4">
+              <Briefcase className="w-5 h-5 text-on-surface-variant" />
             </div>
-            <h3 className="text-xl font-serif font-normal text-stone-900 mb-1.5">
+            <h3 className="text-xl font-serif font-normal text-on-surface mb-1.5">
               {applications.length === 0
                 ? "No applications submitted yet"
                 : "No matching applications"}
             </h3>
-            <p className="text-xs text-stone-500 font-sans max-w-md mx-auto mb-5">
+            <p className="text-xs text-on-surface-variant font-sans max-w-md mx-auto mb-5">
               {applications.length === 0
                 ? "Browse open roles and apply directly to track your progress here."
                 : "Try selecting a different application stage or clearing your search."}
@@ -554,7 +554,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate("jobs")}
-                className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                className="px-5 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
               >
                 Explore Open Roles
               </button>
@@ -565,7 +565,7 @@ const Applications = ({ initialFilter = "all", onNavigate }) => {
                   setActiveFilter("all");
                   setSearchTerm("");
                 }}
-                className="px-5 py-2 rounded-full bg-stone-900 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                className="px-5 py-2 rounded-full bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-sm"
               >
                 Show all applications
               </button>

@@ -148,23 +148,23 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
     >
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-auto shadow-2xl text-stone-900"
+        className="bg-surface-bright border border-line rounded-3xl p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-auto shadow-2xl text-on-surface"
         noValidate
       >
-        <h2 className="text-2xl font-serif font-normal mb-6 text-stone-900">
+        <h2 className="text-2xl font-serif font-normal mb-6 text-on-surface">
           Edit Job: {job.title}
         </h2>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-700 text-xs font-medium" role="alert">
+          <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-rose-700 dark:text-rose-300 text-xs font-medium" role="alert">
             {error}
           </div>
         )}
 
         {/* Title */}
         <div className="mb-5">
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-            Title <span className="text-red-600">*</span>
+          <label htmlFor="title" className="block text-sm font-medium text-on-surface-variant mb-1">
+            Title <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <input
             id="title"
@@ -173,15 +173,15 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             value={formData.title}
             onChange={handleChange}
             disabled={loading}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             required
           />
         </div>
 
         {/* Requirements */}
         <div className="mb-5">
-          <label htmlFor="requirements" className="block text-sm font-medium text-gray-700 mb-1">
-            Requirements <span className="text-red-600">*</span>
+          <label htmlFor="requirements" className="block text-sm font-medium text-on-surface-variant mb-1">
+            Requirements <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <textarea
             id="requirements"
@@ -190,15 +190,15 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             value={formData.requirements}
             onChange={handleChange}
             disabled={loading}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             required
           />
         </div>
 
         {/* Job Type */}
         <div className="mb-5">
-          <label htmlFor="jobType" className="block text-sm font-medium text-gray-700 mb-1">
-            Job Type <span className="text-red-600">*</span>
+          <label htmlFor="jobType" className="block text-sm font-medium text-on-surface-variant mb-1">
+            Job Type <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <select
             id="jobType"
@@ -206,7 +206,7 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             value={formData.jobType}
             onChange={handleChange}
             disabled={loading}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             required
           >
             <option value="">Select Job Type</option>
@@ -219,8 +219,8 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
 
         {/* Experience Level */}
         <div className="mb-5">
-          <label htmlFor="experienceLevel" className="block text-sm font-medium text-gray-700 mb-1">
-            Experience Level <span className="text-red-600">*</span>
+          <label htmlFor="experienceLevel" className="block text-sm font-medium text-on-surface-variant mb-1">
+            Experience Level <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <select
             id="experienceLevel"
@@ -228,7 +228,7 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             value={formData.experienceLevel}
             onChange={handleChange}
             disabled={loading}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             required
           >
             <option value="">Select Experience Level</option>
@@ -241,8 +241,8 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
 
         {/* Location */}
         <div className="mb-5">
-          <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
-            Location <span className="text-red-600">*</span>
+          <label htmlFor="location" className="block text-sm font-medium text-on-surface-variant mb-1">
+            Location <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <input
             id="location"
@@ -252,14 +252,14 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             onChange={handleChange}
             disabled={loading}
             required
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
           />
         </div>
 
         {/* Salary Fields */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
-            <label htmlFor="salaryMin" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="salaryMin" className="block text-sm font-medium text-on-surface-variant mb-1">
               Minimum Salary
             </label>
             <input
@@ -269,12 +269,12 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
               value={formData.salaryMin}
               onChange={handleChange}
               disabled={loading}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
               placeholder="0"
             />
           </div>
           <div>
-            <label htmlFor="salaryMax" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="salaryMax" className="block text-sm font-medium text-on-surface-variant mb-1">
               Maximum Salary
             </label>
             <input
@@ -284,19 +284,19 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
               value={formData.salaryMax}
               onChange={handleChange}
               disabled={loading}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-on-surface focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
               placeholder="0"
             />
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex justify-end space-x-3 pt-4 border-t border-stone-100">
+        <div className="flex justify-end space-x-3 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 transition-all text-xs font-semibold shadow-sm"
+            className="px-5 py-2 rounded-full bg-surface-bright border border-line text-on-surface hover:bg-surface-variant transition-all text-xs font-semibold shadow-sm"
           >
             Cancel
           </button>
@@ -304,7 +304,7 @@ const JobEditModal = ({ job, onClose, onUpdate }) => {
             type="submit"
             disabled={loading}
             className={`px-6 py-2 rounded-full text-white text-xs font-semibold ${
-              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 hover:bg-indigo-700 shadow-sm"
+              loading ? "bg-stone-400 cursor-not-allowed" : "bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 shadow-sm"
             } transition-all`}
           >
             {loading ? "Saving..." : "Save Changes"}

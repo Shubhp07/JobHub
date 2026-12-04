@@ -140,7 +140,7 @@ const Messages = () => {
   };
 
   return (
-    <div className="min-h-full bg-[#FAF8F5] flex-1">
+    <div className="min-h-full bg-surface flex-1">
       <PageHeader
         title="Messages"
         subtitle="Communicate directly with hiring managers and recruiters."
@@ -149,23 +149,23 @@ const Messages = () => {
       />
 
       <div className="p-8 max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden h-[640px] flex flex-col md:flex-row">
+        <div className="bg-surface-bright rounded-2xl border border-line shadow-sm overflow-hidden h-[640px] flex flex-col md:flex-row">
           {/* Conversations List */}
-          <aside className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-stone-200/80 flex flex-col shrink-0">
-            <div className="p-4 border-b border-stone-100">
+          <aside className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-line flex flex-col shrink-0">
+            <div className="p-4 border-b border-line">
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 h-4 w-4" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant h-4 w-4" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search conversations..."
-                  className="w-full pl-9 pr-4 py-2 text-xs border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-[#FAF8F5] text-stone-900 placeholder-stone-400"
+                  className="w-full pl-9 pr-4 py-2 text-xs border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface text-on-surface placeholder-on-surface-variant"
                 />
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
+            <div className="flex-1 overflow-y-auto divide-y divide-line">
               {filteredConversations.map((conversation) => {
                 const isSelected = selectedConversation === conversation.id;
                 return (
@@ -175,34 +175,34 @@ const Messages = () => {
                     onClick={() => setSelectedConversation(conversation.id)}
                     className={`w-full text-left p-4 transition-colors flex items-start gap-3 ${
                       isSelected
-                        ? "bg-[#FAF8F5] border-l-2 border-l-indigo-600"
-                        : "hover:bg-stone-50"
+                        ? "bg-surface border-l-2 border-l-indigo-600 dark:border-l-indigo-400"
+                        : "hover:bg-surface-variant/50"
                     }`}
                   >
                     <div className="relative shrink-0">
                       <img
                         src={conversation.avatar}
                         alt={conversation.name}
-                        className="w-10 h-10 rounded-full object-cover border border-stone-200"
+                        className="w-10 h-10 rounded-full object-cover border border-line"
                       />
                       {conversation.online && (
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-surface-bright rounded-full" />
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 mb-0.5">
-                        <span className="text-sm font-semibold text-stone-900 truncate">
+                        <span className="text-sm font-semibold text-on-surface truncate">
                           {conversation.name}
                         </span>
-                        <span className="text-[10px] font-mono text-stone-400 shrink-0">
+                        <span className="text-[10px] font-mono text-on-surface-variant shrink-0">
                           {conversation.timestamp}
                         </span>
                       </div>
-                      <p className="text-[11px] text-indigo-600 font-medium truncate mb-0.5">
+                      <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium truncate mb-0.5">
                         {conversation.title}
                       </p>
-                      <p className="text-xs text-stone-500 truncate">
+                      <p className="text-xs text-on-surface-variant truncate">
                         {conversation.lastMessage}
                       </p>
                     </div>
@@ -222,23 +222,23 @@ const Messages = () => {
           <div className="flex-1 flex flex-col min-w-0">
             {selectedConv ? (
               <>
-                <div className="px-6 py-4 border-b border-stone-100 bg-[#FAF8F5]/60 flex items-center justify-between gap-4">
+                <div className="px-6 py-4 border-b border-line bg-surface/60 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative shrink-0">
                       <img
                         src={selectedConv.avatar}
                         alt={selectedConv.name}
-                        className="w-10 h-10 rounded-full object-cover border border-stone-200"
+                        className="w-10 h-10 rounded-full object-cover border border-line"
                       />
                       {selectedConv.online && (
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-surface-bright rounded-full" />
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-serif text-lg text-stone-900 truncate leading-tight">
+                      <h3 className="font-serif text-lg text-on-surface truncate leading-tight">
                         {selectedConv.name}
                       </h3>
-                      <p className="text-xs text-stone-500 truncate">
+                      <p className="text-xs text-on-surface-variant truncate">
                         {selectedConv.title}
                       </p>
                     </div>
@@ -247,21 +247,21 @@ const Messages = () => {
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
-                      className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+                      className="p-2 text-on-surface-variant hover:text-on-surface rounded-full hover:bg-surface-variant transition-colors"
                       aria-label="Star conversation"
                     >
                       <Star className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
-                      className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+                      className="p-2 text-on-surface-variant hover:text-on-surface rounded-full hover:bg-surface-variant transition-colors"
                       aria-label="Archive conversation"
                     >
                       <Archive className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
-                      className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+                      className="p-2 text-on-surface-variant hover:text-on-surface rounded-full hover:bg-surface-variant transition-colors"
                       aria-label="Conversation options"
                     >
                       <MoreVertical className="h-4 w-4" />
@@ -280,14 +280,14 @@ const Messages = () => {
                       <div
                         className={`max-w-xs lg:max-w-md px-4 py-3 text-sm leading-relaxed ${
                           message.isOwn
-                            ? "bg-stone-900 text-white rounded-2xl rounded-br-sm"
-                            : "bg-[#FAF8F5] text-stone-800 border border-stone-200/80 rounded-2xl rounded-bl-sm"
+                            ? "bg-stone-900 dark:bg-indigo-600 text-white rounded-2xl rounded-br-sm"
+                            : "bg-surface text-on-surface border border-line rounded-2xl rounded-bl-sm"
                         }`}
                       >
                         <p>{message.content}</p>
                         <p
                           className={`text-[10px] font-mono mt-1.5 ${
-                            message.isOwn ? "text-stone-300" : "text-stone-400"
+                            message.isOwn ? "text-stone-300 dark:text-indigo-200" : "text-on-surface-variant"
                           }`}
                         >
                           {message.timestamp}
@@ -297,11 +297,11 @@ const Messages = () => {
                   ))}
                 </div>
 
-                <div className="p-4 border-t border-stone-100 bg-white">
+                <div className="p-4 border-t border-line bg-surface-bright">
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors"
+                      className="p-2 text-on-surface-variant hover:text-on-surface rounded-full hover:bg-surface-variant transition-colors"
                       aria-label="Attach file"
                     >
                       <Paperclip className="h-4 w-4" />
@@ -317,13 +317,13 @@ const Messages = () => {
                         }
                       }}
                       placeholder="Write a message..."
-                      className="flex-1 px-4 py-2.5 text-sm border border-stone-200 rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-[#FAF8F5] text-stone-900 placeholder-stone-400"
+                      className="flex-1 px-4 py-2.5 text-sm border border-line rounded-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-surface text-on-surface placeholder-on-surface-variant"
                     />
                     <button
                       type="button"
                       onClick={handleSendMessage}
                       disabled={!newMessage.trim()}
-                      className="px-4 py-2.5 bg-stone-900 hover:bg-indigo-700 disabled:bg-stone-200 disabled:text-stone-400 text-white rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm"
+                      className="px-4 py-2.5 bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 disabled:bg-surface-variant disabled:text-on-surface-variant text-white rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm"
                     >
                       <Send className="h-3.5 w-3.5" />
                       Send
@@ -334,13 +334,13 @@ const Messages = () => {
             ) : (
               <div className="flex-1 flex items-center justify-center p-8 text-center">
                 <div>
-                  <div className="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200/80 flex items-center justify-center mx-auto mb-3">
-                    <MessageSquare className="w-5 h-5 text-stone-400" />
+                  <div className="w-12 h-12 rounded-2xl bg-surface-variant border border-line flex items-center justify-center mx-auto mb-3">
+                    <MessageSquare className="w-5 h-5 text-on-surface-variant" />
                   </div>
-                  <h3 className="font-serif text-xl text-stone-900 mb-1">
+                  <h3 className="font-serif text-xl text-on-surface mb-1">
                     No conversation selected
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-on-surface-variant">
                     Choose a thread from the left to read and reply.
                   </p>
                 </div>

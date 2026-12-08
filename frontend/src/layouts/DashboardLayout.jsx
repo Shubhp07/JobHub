@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import EmployerDashboard from "../components/dashboard/EmployerDashboard";
 import JobSeekerDashboard from "../components/dashboard/DashboardOverview";
@@ -18,13 +18,23 @@ const DashboardLayout = () => {
   const { postJob } = useJobContext();
   const { user } = useAuth();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState("dashboard");
-  const [isJobFormOpen, setIsJobFormOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-
   const userRole = (user?.userType || "").trim().toUpperCase();
   const isAdmin = location.pathname.includes("/dashboard/admin") || userRole === "ADMIN";
   const isEmployer = !isAdmin && location.pathname.includes("/dashboard/employer");
+  const isJobSeeker = !isAdmin && !isEmployer;
+  const needsProfileCompletion = isJobSeeker && user?.profileCompleted === false;
+
+  const [activeTab, setActiveTab] = useState(() =>
+    needsProfileCompletion ? "profile" : "dashboard"
+  );
+  const [isJobFormOpen, setIsJobFormOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    if (needsProfileCompletion) {
+      setActiveTab("profile");
+    }
+  }, [needsProfileCompletion]);
 
   const handlePostJob = () => setIsJobFormOpen(true);
 
@@ -48,9 +58,9 @@ const DashboardLayout = () => {
       case "dashboard":
         return <JobSeekerDashboard onNavigate={setActiveTab} />;
       case "profile":
-        return <Profile />;
+        return <Profile onNavigate={setActiveTab} />;
       case "jobs":
-        return <JobsPage />;
+        return <JobsPage onNavigate={setActiveTab} />;
       case "applications":
         return <Applications onNavigate={setActiveTab} />;
       case "interviews":
@@ -76,6 +86,20 @@ const DashboardLayout = () => {
         setSidebarOpen={setSidebarOpen}
       />
       <div className="flex flex-col flex-1 overflow-hidden relative">
+        {needsProfileCompletion && activeTab !== "profile" && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2.5 flex items-center justify-between gap-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+            <span>
+              Complete your profile (contact info, title, bio, and skills) to unlock job applications.
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab("profile")}
+              className="shrink-0 px-3 py-1.5 rounded-full font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors"
+            >
+              Complete Profile
+            </button>
+          </div>
+        )}
         <main className="flex-1 overflow-y-auto">
           {renderDashboard()}
         </main>

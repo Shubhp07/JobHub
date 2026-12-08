@@ -8,12 +8,18 @@ public class LoginResponse {
     private String email;
     private String fullName;
     private String userType;
+    private Boolean profileCompleted;
 
     // Constructors
     public LoginResponse() {}
 
     public LoginResponse(String accessToken, String refreshToken, String tokenType, 
                         Long userId, String email, String fullName, String userType) {
+        this(accessToken, refreshToken, tokenType, userId, email, fullName, userType, false);
+    }
+
+    public LoginResponse(String accessToken, String refreshToken, String tokenType, 
+                        Long userId, String email, String fullName, String userType, Boolean profileCompleted) {
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;
         this.tokenType = tokenType;
@@ -21,6 +27,7 @@ public class LoginResponse {
         this.email = email;
         this.fullName = fullName;
         this.userType = userType;
+        this.profileCompleted = profileCompleted;
     }
 
     // Getters and Setters
@@ -44,4 +51,7 @@ public class LoginResponse {
 
     public String getUserType() { return userType; }
     public void setUserType(String userType) { this.userType = userType; }
+
+    public Boolean getProfileCompleted() { return profileCompleted; }
+    public void setProfileCompleted(Boolean profileCompleted) { this.profileCompleted = profileCompleted; }
 }

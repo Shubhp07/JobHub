@@ -126,8 +126,34 @@ public class UserService {
             }
         }
 
+        user.setProfileCompleted(isProfileComplete(user));
         User updatedUser = userRepository.save(user);
         return convertToProfileResponse(updatedUser);
+    }
+
+    /**
+     * Checks whether a user's profile has all required fields populated.
+     * Non-jobseeker accounts are always considered complete.
+     */
+    public boolean isProfileComplete(User user) {
+        if (user == null) {
+            return false;
+        }
+        if (user.getUserType() != UserType.JOBSEEKER) {
+            return true;
+        }
+        return hasText(user.getFirstName())
+                && hasText(user.getLastName())
+                && hasText(user.getPhone())
+                && hasText(user.getLocation())
+                && hasText(user.getTitle())
+                && hasText(user.getBio())
+                && user.getSkills() != null
+                && !user.getSkills().isEmpty();
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
     }
 
 // Helper method for parsing "yyyy-MM" string to LocalDate (first day of month) or null if invalid
@@ -197,6 +223,7 @@ public class UserService {
     // Store the relative URL pointing to the controller endpoint that serves resumes
     String resumeUrl = "/api/resumes/" + filename;
     user.setResumeUrl(resumeUrl);
+    user.setProfileCompleted(isProfileComplete(user));
     userRepository.save(user);
 
     return resumeUrl; // Return the relative downloadable URL
@@ -245,6 +272,7 @@ public class UserService {
         response.setProfilePicture(user.getProfilePicture());
         response.setResumeUrl(user.getResumeUrl());
         response.setEmailVerified(user.getEmailVerified());
+        response.setProfileCompleted(Boolean.TRUE.equals(user.getProfileCompleted()) || isProfileComplete(user));
         response.setCreatedAt(user.getCreatedAt());
         response.setUpdatedAt(user.getUpdatedAt());
 

@@ -80,6 +80,8 @@ public class User implements UserDetails {
 
     private Boolean emailVerified = false;
 
+    private Boolean profileCompleted = false;
+
     private Boolean isActive = true;
 
     public String getName() {
@@ -353,6 +355,14 @@ public class User implements UserDetails {
 
     public void setUserType(UserType userType) {
         this.userType = userType;
+    }
+
+    public Boolean getProfileCompleted() {
+        return profileCompleted;
+    }
+
+    public void setProfileCompleted(Boolean profileCompleted) {
+        this.profileCompleted = profileCompleted;
     }
 }
 

@@ -23,6 +23,7 @@ import {
 } from "../../api/applications";
 import PageHeader from "../shared/PageHeader";
 import JobDetailsModal from "./JobDetailsModal";
+import { useAuth } from "../../context/AuthContext";
 
 const JOB_TYPE_LABELS = {
   FULL_TIME: "Full-time",
@@ -68,7 +69,8 @@ const getCompanyInitial = (company) => {
   return company.trim().charAt(0).toUpperCase() || "J";
 };
 
-const JobsPage = () => {
+const JobsPage = ({ onNavigate }) => {
+  const { user, updateUser } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -130,6 +132,12 @@ const JobsPage = () => {
   const handleApplyClick = async (job) => {
     if (appliedJobs.has(job.id) || applyingJobId === job.id) return;
 
+    if (user?.userType === "JOBSEEKER" && user?.profileCompleted === false) {
+      toast.warning("Please complete your profile before applying to jobs.");
+      if (onNavigate) onNavigate("profile");
+      return;
+    }
+
     setApplyingJobId(job.id);
     try {
       await apiApplyToJob(job.id);
@@ -138,6 +146,13 @@ const JobsPage = () => {
     } catch (err) {
       console.error("Failed to apply for job:", err);
       if (
+        err.message &&
+        err.message.toLowerCase().includes("complete your profile")
+      ) {
+        updateUser({ profileCompleted: false });
+        toast.warning(err.message);
+        if (onNavigate) onNavigate("profile");
+      } else if (
         err.message &&
         err.message.toLowerCase().includes("already applied")
       ) {

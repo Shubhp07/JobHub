@@ -18,6 +18,7 @@ import com.jobhub.exception.ResourceNotFoundException;
 import com.jobhub.security.JwtTokenProvider;
 import com.jobhub.user.User;
 import com.jobhub.user.UserRepository;
+import com.jobhub.user.UserService;
 
 @Service
 @Transactional
@@ -37,6 +38,9 @@ public class AuthService {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private UserService userService;
 
     public RegisterResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -92,6 +96,9 @@ public class AuthService {
         System.out.println("AccessToken: " + token);
         System.out.println("RefreshToken: " + refreshToken);
 
+        boolean profileCompleted = Boolean.TRUE.equals(user.getProfileCompleted())
+                || userService.isProfileComplete(user);
+
         return new LoginResponse(
                 token,
                 refreshToken,
@@ -99,7 +106,8 @@ public class AuthService {
                 user.getId(),
                 user.getEmail(),
                 user.getFirstName() + " " + user.getLastName(),
-                user.getUserType().toString()
+                user.getUserType().toString(),
+                profileCompleted
         );
     }
 
@@ -130,6 +138,9 @@ public class AuthService {
         String newToken = tokenProvider.generateToken(authentication);
         String newRefreshToken = tokenProvider.generateRefreshToken(authentication);
 
+        boolean profileCompleted = Boolean.TRUE.equals(user.getProfileCompleted())
+                || userService.isProfileComplete(user);
+
         return new LoginResponse(
                 newToken,
                 newRefreshToken,
@@ -137,7 +148,8 @@ public class AuthService {
                 user.getId(),
                 user.getEmail(),
                 user.getFirstName() + " " + user.getLastName(),
-                user.getUserType().toString()
+                user.getUserType().toString(),
+                profileCompleted
         );
     }
 

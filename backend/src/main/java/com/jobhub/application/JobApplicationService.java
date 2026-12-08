@@ -23,6 +23,7 @@ import com.jobhub.exception.ResourceNotFoundException;
 import com.jobhub.application.JobApplicationRepository;
 import com.jobhub.job.JobRepository;
 import com.jobhub.user.UserRepository;
+import com.jobhub.user.UserService;
 
 @Service
 @Transactional
@@ -37,9 +38,18 @@ public class JobApplicationService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private UserService userService;
+
     public ApplicationResponse applyForJob(ApplicationCreateRequest request, String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getUserType() == UserType.JOBSEEKER
+                && !Boolean.TRUE.equals(user.getProfileCompleted())
+                && !userService.isProfileComplete(user)) {
+            throw new BadRequestException("Please complete your profile before applying to jobs");
+        }
 
         Job job = jobRepository.findById(request.getJobId())
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found"));

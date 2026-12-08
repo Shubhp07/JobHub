@@ -53,11 +53,10 @@ const Login = () => {
           userId,
           fullName,
           profilePicture,
+          profileCompleted,
         } = response.data;
 
-        
-        
-        const userData = { fullName, email, userType, userId, profilePicture };
+        const userData = { fullName, email, userType, userId, profilePicture, profileCompleted };
         localStorage.setItem("token", accessToken);
         localStorage.setItem("refreshToken", refreshToken);
         localStorage.setItem("user", JSON.stringify(userData));

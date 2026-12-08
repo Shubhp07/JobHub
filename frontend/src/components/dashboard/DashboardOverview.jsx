@@ -16,6 +16,7 @@ import { toast } from "react-toastify";
 import PageHeader from "../shared/PageHeader";
 import StatsCard from "./StatsCard";
 import JobDetailsModal from "./JobDetailsModal";
+import { useAuth } from "../../context/AuthContext";
 import { getAllJobs } from "../../api/jobs";
 import {
   applyToJob as apiApplyToJob,
@@ -78,6 +79,7 @@ const getCompanyInitial = (name) => {
 };
 
 const DashboardOverview = ({ onNavigate }) => {
+  const { user: authUser, updateUser } = useAuth();
   const [user, setUser] = useState({ name: "there" });
   const [loading, setLoading] = useState(true);
   const [recentApplications, setRecentApplications] = useState([]);
@@ -186,6 +188,11 @@ const DashboardOverview = ({ onNavigate }) => {
 
   const handleApply = async (job) => {
     if (appliedJobIds.has(job.id) || applyingJobId === job.id) return;
+    if (authUser?.userType === "JOBSEEKER" && authUser?.profileCompleted === false) {
+      toast.warning("Please complete your profile before applying to jobs.");
+      if (onNavigate) onNavigate("profile");
+      return;
+    }
     setApplyingJobId(job.id);
     try {
       await apiApplyToJob(job.id);
@@ -196,7 +203,11 @@ const DashboardOverview = ({ onNavigate }) => {
       }));
       toast.success(`Successfully applied to ${job.title}!`);
     } catch (err) {
-      if (err.message?.toLowerCase().includes("already applied")) {
+      if (err.message?.toLowerCase().includes("complete your profile")) {
+        updateUser({ profileCompleted: false });
+        toast.warning(err.message);
+        if (onNavigate) onNavigate("profile");
+      } else if (err.message?.toLowerCase().includes("already applied")) {
         setAppliedJobIds((prev) => new Set(prev).add(job.id));
         toast.info("You have already applied for this job.");
       } else {

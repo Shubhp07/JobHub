@@ -15,14 +15,23 @@ import {
   Mail,
   Phone,
   Eye,
+  CheckCircle2,
+  Circle,
+  ArrowRight,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import PageHeader from "../shared/PageHeader";
+import { useAuth } from "../../context/AuthContext";
+import ProfileOnboardingStepper from "./ProfileOnboardingStepper";
 
 const INPUT_CLS =
   "w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-surface text-on-surface placeholder-on-surface-variant focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all";
 
-const Profile = () => {
+const Profile = ({ onNavigate }) => {
+  const { user, updateUser } = useAuth();
+  const [profileCompleted, setProfileCompleted] = useState(
+    user?.profileCompleted !== false
+  );
   const [resumeFile, setResumeFile] = useState(null);
   const [resumeUploading, setResumeUploading] = useState(false);
   const [resumeError, setResumeError] = useState("");
@@ -88,6 +97,10 @@ const Profile = () => {
         if (!res.ok) throw new Error("Failed to fetch profile");
         const data = await res.json();
 
+        const isComplete = Boolean(data.profileCompleted);
+        setProfileCompleted(isComplete);
+        updateUser({ profileCompleted: isComplete });
+
         setProfileData({
           firstName: data.firstName || "",
           lastName: data.lastName || "",
@@ -103,7 +116,7 @@ const Profile = () => {
           profilePicture: data.profilePicture || "",
         });
 
-        if (!data.firstName || !data.lastName || !data.email || !data.title) {
+        if (!isComplete || !data.firstName || !data.lastName || !data.email || !data.title) {
           setIsEditing(true);
         }
       } catch (err) {
@@ -212,8 +225,22 @@ const Profile = () => {
         throw new Error(data.message || "Failed to save profile");
       }
 
+      const updated = await res.json();
+      const isComplete = Boolean(updated.profileCompleted);
+      setProfileCompleted(isComplete);
+      updateUser({
+        profileCompleted: isComplete,
+        fullName: `${updated.firstName || ""} ${updated.lastName || ""}`.trim(),
+      });
+
       setIsEditing(false);
-      toast.success("Profile updated successfully.");
+      if (isComplete) {
+        toast.success("Profile completed! You can now apply to jobs.");
+      } else {
+        toast.info(
+          "Profile saved. Complete all required fields (Phone, Location, Title, Bio, and at least 1 Skill) to apply for jobs."
+        );
+      }
     } catch (err) {
       setError(err.message);
       toast.error(err.message || "Failed to save profile.");
@@ -282,39 +309,41 @@ const Profile = () => {
         showSearch={false}
         showViewToggle={false}
       >
-        <div className="flex items-center gap-2 ml-auto">
-          {isEditing ? (
-            <>
+        {profileCompleted && (
+          <div className="flex items-center gap-2 ml-auto">
+            {isEditing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant rounded-full transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 rounded-full shadow-sm transition-all"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {loading ? "Saving..." : "Save Changes"}
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={() => setIsEditing(false)}
-                disabled={loading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-on-surface bg-surface-bright border border-line hover:bg-surface-variant rounded-full transition-colors"
-              >
-                <X className="w-3.5 h-3.5" />
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={loading}
+                onClick={() => setIsEditing(true)}
                 className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 rounded-full shadow-sm transition-all"
               >
-                <Save className="w-3.5 h-3.5" />
-                {loading ? "Saving..." : "Save Changes"}
+                <Edit className="w-3.5 h-3.5" />
+                Edit Profile
               </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-indigo-600 hover:bg-indigo-700 rounded-full shadow-sm transition-all"
-            >
-              <Edit className="w-3.5 h-3.5" />
-              Edit Profile
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </PageHeader>
 
       <div className="p-8 max-w-5xl mx-auto space-y-6">
@@ -336,6 +365,39 @@ const Profile = () => {
           </div>
         )}
 
+        {!profileCompleted && !loading && (
+          <ProfileOnboardingStepper
+            profileData={profileData}
+            setProfileData={setProfileData}
+            onSave={handleSave}
+            loading={loading}
+            resumeFile={resumeFile}
+            setResumeFile={setResumeFile}
+            resumeUploading={resumeUploading}
+            resumeError={resumeError}
+            onResumeUpload={handleResumeUpload}
+          />
+        )}
+
+        {profileCompleted && onNavigate && (
+          <div className="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 font-medium">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Your profile is complete and ready for job applications.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("jobs")}
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+            >
+              Browse Jobs
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {profileCompleted && (
+        <>
         {/* Personal Info Card */}
         <section className="bg-surface-bright rounded-2xl border border-line p-6 sm:p-8 shadow-sm relative overflow-hidden">
           <div className="h-[2px] w-full bg-gradient-to-r from-line via-indigo-400 to-line absolute top-0 left-0" />
@@ -680,6 +742,8 @@ const Profile = () => {
             )}
           </section>
         </div>
+        </>
+        )}
       </div>
 
       {/* Resume Preview Modal */}

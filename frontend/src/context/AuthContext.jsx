@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    return { user: null, isAuthenticated: false, login: () => {}, logout: () => {} };
+    return { user: null, isAuthenticated: false, login: () => {}, logout: () => {}, updateUser: () => {} };
   }
   return ctx;
 };
@@ -20,6 +20,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = (userData) => {
     setUser(userData);
+  };
+
+  const updateUser = (updates) => {
+    setUser((prev) => {
+      const next = prev ? { ...prev, ...updates } : updates;
+      localStorage.setItem('user', JSON.stringify(next));
+      return next;
+    });
   };
 
   const logout = () => {
@@ -39,7 +47,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

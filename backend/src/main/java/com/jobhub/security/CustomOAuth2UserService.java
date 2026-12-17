@@ -1,8 +1,10 @@
 package com.jobhub.security;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -56,8 +58,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 newUser.setEmail(email);
                 newUser.setFirstName(parts[0].isBlank() ? "Unknown" : parts[0]);
                 newUser.setLastName(parts.length > 1 && !parts[1].isBlank() ? parts[1] : "User");
-                // Placeholder – not used for auth but satisfies @NotBlank @Size(min=8)
-                newUser.setPassword("GOOGLE_AUTH_PLACEHOLDER");
+                // Random hashed placeholder – not used for password auth, satisfies @NotBlank @Size(min=8)
+                newUser.setPassword(new BCryptPasswordEncoder().encode(UUID.randomUUID().toString()));
                 newUser.setUserType(UserType.JOBSEEKER);
                 newUser.setEmailVerified(true);
                 newUser.setIsActive(true);

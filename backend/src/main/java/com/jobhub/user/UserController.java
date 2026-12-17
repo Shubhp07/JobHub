@@ -84,8 +84,7 @@ public class UserController {
             String resumeUrl = userService.uploadResume(authentication.getName(), file);
             return ResponseEntity.ok(Map.of("resumeUrl", resumeUrl));
         } catch (Exception e) {
-            // Log error
-            // logger.error("Failed to upload resume", e);
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Failed to upload resume: " + e.getMessage());
         }

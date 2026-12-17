@@ -93,6 +93,7 @@ public class SecurityConfig {
                                 "/api/jobs",
                                 "/api/jobs/{id}",
                                 "/api/resumes/**",
+                                "/api/profile-images/**",
                                 "/actuator/**")
                         .permitAll()
                         .anyRequest().authenticated())

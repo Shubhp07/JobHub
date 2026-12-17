@@ -1,22 +1,19 @@
 package com.jobhub.user;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.jobhub.common.SupabaseStorageService;
 
 import com.jobhub.user.dto.EducationDTO;
 import com.jobhub.user.dto.ExperienceDTO;
@@ -40,6 +37,15 @@ public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private SupabaseStorageService supabaseStorageService;
+
+    @Value("${supabase.storage.resume-bucket:resume}")
+    private String resumeBucket;
+
+    @Value("${supabase.storage.profile-image-bucket:profile-images}")
+    private String profileImageBucket;
 
     // ---------- LOAD PROFILE -----------
     public UserProfileResponse getCurrentUserProfile(String userEmail) {
@@ -175,59 +181,38 @@ public class UserService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        String imageUrl = "/uploads/profiles/" + user.getId() + "_" + file.getOriginalFilename();
+        String filename = buildUniqueFilename(user.getId(), file.getOriginalFilename());
+        supabaseStorageService.uploadFile(profileImageBucket, filename, file);
+
+        String imageUrl = "/api/profile-images/" + filename;
         user.setProfilePicture(imageUrl);
         userRepository.save(user);
-
-        // Upload to S3 or local if you choose
-        // (Implementation omitted for brevity)
         return imageUrl;
     }
 
     // ---------- RESUME UPLOAD ----------
     public String uploadResume(String userEmail, MultipartFile file) {
-    User user = userRepository.findByEmail(userEmail)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + userEmail));
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + userEmail));
 
-    // Local upload directory
-    String uploadDir = "D:\\Project\\Resume";
+        String filename = buildUniqueFilename(user.getId(), file.getOriginalFilename());
+        supabaseStorageService.uploadFile(resumeBucket, filename, file);
 
-    // Ensure directory exists
-    Path uploadPath = Paths.get(uploadDir);
-    if (!Files.exists(uploadPath)) {
-        try {
-            Files.createDirectories(uploadPath);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not create upload directory: " + uploadDir, e);
+        String resumeUrl = "/api/resumes/" + filename;
+        user.setResumeUrl(resumeUrl);
+        user.setProfileCompleted(isProfileComplete(user));
+        userRepository.save(user);
+
+        return resumeUrl;
+    }
+
+    private String buildUniqueFilename(Long userId, String originalFilename) {
+        if (originalFilename == null || originalFilename.trim().isEmpty()) {
+            throw new RuntimeException("File must have a valid original filename");
         }
+        String safeFilename = originalFilename.replaceAll("[^a-zA-Z0-9.\\-_]", "_");
+        return userId + "_" + System.currentTimeMillis() + "_" + safeFilename;
     }
-
-    // Validate original filename and sanitize it for safe URLs and file system usage
-    String originalFilename = file.getOriginalFilename();
-    if (originalFilename == null || originalFilename.trim().isEmpty()) {
-        throw new RuntimeException("File must have a valid original filename");
-    }
-    // Replace special characters with underscore, allow alphanumeric, dot, dash, underscore
-    String safeFilename = originalFilename.replaceAll("[^a-zA-Z0-9.\\-_]", "_");
-
-    // Generate unique filename
-    String filename = user.getId() + "_" + System.currentTimeMillis() + "_" + safeFilename;
-    Path filePath = uploadPath.resolve(filename);
-
-    try (InputStream inputStream = file.getInputStream()) {
-        Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
-    } catch (IOException e) {
-        throw new RuntimeException("Failed to store file locally: " + filename, e);
-    }
-
-    // Store the relative URL pointing to the controller endpoint that serves resumes
-    String resumeUrl = "/api/resumes/" + filename;
-    user.setResumeUrl(resumeUrl);
-    user.setProfileCompleted(isProfileComplete(user));
-    userRepository.save(user);
-
-    return resumeUrl; // Return the relative downloadable URL
-}
 
 
     

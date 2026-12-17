@@ -268,7 +268,10 @@ const Profile = ({ onNavigate }) => {
         body: formData,
       });
 
-      if (!response.ok) throw new Error("Failed to upload resume");
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        throw new Error(errText || "Failed to upload resume");
+      }
       const result = await response.json();
       const resumeUrl = result.resumeUrl || result;
 
